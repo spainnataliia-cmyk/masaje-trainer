@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Іспанська Масаж">
+  <meta name="theme-color" content="#7C9082">
+  <title>Іспанська для масажиста (A2) — Usted & Tú</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%237C9082%22/><text y=%22.68em%22 x=%2250%25%22 text-anchor=%22middle%22 font-size=%2258%22>🌿</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%237C9082%22/><text y=%22.68em%22 x=%2250%25%22 text-anchor=%22middle%22 font-size=%2258%22>🌿</text></svg>">
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-soft: #EFECE6;
+      --primary: #5D7465;
+      --primary-light: #E6ECE8;
+      --accent: #C88A65;
+      --accent-light: #F9EFE9;
+      --danger: #B85D43;
+      --danger-light: #FBECE8;
+      --text: #2C302E;
+      --muted: #6E7370;
+      --border: #E2DDD5;
+      --success: #4A7C59;
+      --shadow: 0 8px 24px rgba(44, 48, 46, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .header-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--primary);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Mode Switcher (Usted / Tu) */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(93, 116, 101, 0.25);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Install Hint Banner */
+    .install-banner {
+      background: var(--accent-light);
+      border: 1px solid #EBD3C3;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #5C3D2A;
+    }
+
+    .install-banner strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .banner-close {
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: #8A624A;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* Study Toolbar (Words vs Sentences, Direction ES->UK / UK->ES) */
+    .study-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 14px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Category Pills */
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .categories::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cat-pill.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .cat-pill.repeat-pill.active {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Flashcard 3D */
+    .card-scene {
+      perspective: 1200px;
+      margin-bottom: 14px;
+    }
+
+    .flashcard {
+      width: 100%;
+      min-height: 325px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+      cursor: pointer;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      min-height: 325px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #FCFBF8;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge.accent {
+      background: var(--accent-light);
+      color: #8C5535;
+    }
+
+    .audio-group {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .audio-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .audio-btn:active {
+      transform: scale(0.96);
+    }
+
+    .card-center {
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .word-es {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .word-es.sentence {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .word-hint {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .word-uk {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .example-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      margin-top: 8px;
+    }
+
+    .example-es {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .example-uk {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .compare-box {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      text-align: left;
+    }
+
+    /* Why / Explanation Box */
+    .why-box {
+      background: #F4F7F5;
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+
+    .why-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Controls */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1.2fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 11px 8px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFF;
+    }
+
+    .ctrl-btn.learned {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFF;
+    }
+
+    .ctrl-btn.repeat {
+      background: var(--danger-light);
+      border-color: #E7BEB2;
+      color: var(--danger);
+    }
+
+    .ctrl-btn.repeat.active {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFF;
+    }
+
+    /* Add Custom Card Form */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .form-card h2 {
+      font-size: 16px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .form-card p.sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 14px;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .custom-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .del-btn {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Search Input */
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Quick Replies List */
+    .reply-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .reply-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .reply-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .reply-es {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-soft);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .reply-uk {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .reply-why {
+      font-size: 12.5px;
+      color: #49574E;
+      background: #F4F7F5;
+      padding: 9px 12px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+    }
+
+    .reply-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .copy-btn {
+      flex: 1;
+      border: none;
+      background: var(--primary);
+      color: #FFF;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn.copied {
+      background: var(--success);
+    }
+
+    /* Guide Tab */
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .guide-card h3 {
+      font-size: 15px;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .guide-card p, .guide-card li {
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .guide-card ul {
+      padding-left: 18px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #2C302E;
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🌿</div>
+        <div>
+          <h1>Іспанська для масажиста</h1>
+          <p>Рівень A2 • Кабінет в A Coruña</p>
+        </div>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Форма звертання">
+        <button class="mode-btn active" id="btn-usted" onclick="setMode('usted')">Usted (Ви)</button>
+        <button class="mode-btn" id="btn-tu" onclick="setMode('tu')">Tú (ти)</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="install-banner" id="install-banner">
+      <div>
+        <strong>Як зберегти іконкою на екран телефону/iPad:</strong>
+        <span>iPad/iPhone: Safari → «Поділитися» → «На Початковий екран». Android: Chrome → «⋮» → «Додати на головний екран».</span>
+      </div>
+      <button class="banner-close" onclick="document.getElementById('install-banner').style.display='none'">×</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('cards', this)">🗂 Картки</button>
+      <button class="tab-btn" onclick="switchTab('replies', this)">💬 Шаблони</button>
+      <button class="tab-btn" onclick="switchTab('add', this)">➕ Додати з YouTube</button>
+      <button class="tab-btn" onclick="switchTab('guide', this)">📱 Довідка</button>
+    </div>
+
+    <!-- FLASHCARDS TAB -->
+    <section id="tab-cards" class="section active">
+      <div class="study-toolbar">
+        <div class="seg-group" aria-label="Тип карток">
+          <button class="seg-btn active" id="type-words" onclick="setDeckType('words')">Слова</button>
+          <button class="seg-btn" id="type-sentences" onclick="setDeckType('sentences')">Цілі речення</button>
+        </div>
+        <div class="seg-group" aria-label="Напрямок перекладу">
+          <button class="seg-btn active" id="dir-es-uk" onclick="setDirection('es-uk')">ES → UK</button>
+          <button class="seg-btn" id="dir-uk-es" onclick="setDirection('uk-es')">UK → ES</button>
+        </div>
+      </div>
+
+      <div class="categories" id="card-categories"></div>
+
+      <div class="progress-wrap">
+        <span id="card-counter">Картка 1 з 16</span>
+        <span id="learned-counter">Вивчено: 0 • Повторити: 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div id="card-area">
+        <div class="card-scene">
+          <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <!-- Front -->
+            <div class="card-face card-front">
+              <div class="card-top">
+                <span class="badge" id="card-cat-badge">Зони тіла</span>
+                <div class="audio-group" id="front-audio-group">
+                  <button class="audio-btn" onclick="event.stopPropagation(); speakFront(0.95)">🔊 Слухати</button>
+                  <button class="audio-btn" onclick="event.stopPropagation(); speakFront(0.65)">🐢 Повільно</button>
+                </div>
+              </div>
+              <div class="card-center">
+                <div class="word-es" id="front-text">la zona cervical</div>
+                <div class="word-hint">Натисніть на картку, щоб перевернути</div>
+              </div>
+              <div style="text-align:center; font-size:12px; color:var(--muted);">
+                <span id="front-meta">Форма: Usted (Ви) • ES → UK</span>
+              </div>
+            </div>
+
+            <!-- Back -->
+            <div class="card-face card-back">
+              <div class="card-top">
+                <span class="badge accent" id="card-cat-badge-back">Відповідь</span>
+                <div class="audio-group">
+                  <button class="audio-btn" onclick="event.stopPropagation(); speakBack(0.95)">🔊 Фраза</button>
+                  <button class="audio-btn" onclick="event.stopPropagation(); speakBack(0.65)">🐢 Повільно</button>
+                </div>
+              </div>
+              <div class="card-center">
+                <div class="word-uk" id="back-main-text">шийна / шийно-комірцева зона</div>
+                <div class="example-box">
+                  <div class="example-es" id="back-ex-es">Sí, en el masaje relajante va incluida la zona cervical.</div>
+                  <div class="example-uk" id="back-ex-uk">Так, у розслаблюючий масаж входить шийна зона.</div>
+                </div>
+                <div class="compare-box" id="back-compare"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="why-box">
+          <div class="why-title">💡 Чому саме так (пояснення):</div>
+          <div id="why-text"></div>
+        </div>
+
+        <div class="controls">
+          <button class="ctrl-btn" onclick="prevCard()">← Назад</button>
+          <button class="ctrl-btn repeat" id="repeat-btn" onclick="toggleRepeat()">↻ Повторити</button>
+          <button class="ctrl-btn primary" id="learn-btn" onclick="toggleLearned()">✓ Вивчено</button>
+          <button class="ctrl-btn" onclick="nextCard()">Далі →</button>
+        </div>
+      </div>
+
+      <div id="empty-cards" class="empty-state" style="display:none;">
+        <p><strong>У цій категорії поки немає карток.</strong></p>
+        <p style="font-size:13px; margin-top:6px;">Оберіть іншу категорію або додайте власну фразу у вкладці «➕ Додати з YouTube».</p>
+      </div>
+    </section>
+
+    <!-- QUICK REPLIES TAB -->
+    <section id="tab-replies" class="section">
+      <input type="text" class="search-input" id="reply-search" placeholder="Пошук: понеділок, шия, депіляція, Bizum..." oninput="renderReplies()">
+      <div class="categories" id="reply-categories"></div>
+      <div id="replies-list"></div>
+    </section>
+
+    <!-- ADD CUSTOM CARD TAB -->
+    <section id="tab-add" class="section">
+      <div class="form-card">
+        <h2>➕ Додати нове слово або фразу (з YouTube чи переписки)</h2>
+        <p class="sub">Картка одразу збережеться у вашому браузері й з’явиться в тренажері з озвучкою та переворотом.</p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="new-type">Куди додати?</label>
+            <select id="new-type" class="form-select">
+              <option value="words">Слово / короткий вираз</option>
+              <option value="sentences">Ціле речення</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-cat">Категорія</label>
+            <input type="text" id="new-cat" class="form-input" value="З YouTube / Відео" placeholder="Наприклад: З YouTube">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="new-es">Іспанською (слово або речення) *</label>
+          <input type="text" id="new-es" class="form-input" placeholder="Наприклад: soltar la musculatura">
+        </div>
+
+        <div class="form-group">
+          <label for="new-uk">Переклад українською *</label>
+          <input type="text" id="new-uk" class="form-input" placeholder="Наприклад: розслабити / відпустити м’язи">
+        </div>
+
+        <div class="form-group">
+          <label for="new-ex-es">Приклад речення іспанською (необов'язково)</label>
+          <input type="text" id="new-ex-es" class="form-input" placeholder="Наприклад: Este movimiento ayuda a soltar la musculatura.">
+        </div>
+
+        <div class="form-group">
+          <label for="new-why">Нотатка / пояснення «чому так» (необов'язково)</label>
+          <textarea id="new-why" class="form-textarea" rows="2" placeholder="Коротка підказка для себе..."></textarea>
+        </div>
+
+        <button class="ctrl-btn primary" style="width:100%;" onclick="addCustomCard()">💾 Зберегти картку</button>
+      </div>
+
+      <div id="custom-list-wrap">
+        <h3 style="font-size:14px; color:var(--muted); margin-bottom:10px;">Ваші додані картки:</h3>
+        <div id="custom-list"></div>
+      </div>
+    </section>
+
+    <!-- GUIDE TAB -->
+    <section id="tab-guide" class="section">
+      <div class="guide-card">
+        <h3>1. Як зробити іконку на головному екрані</h3>
+        <p>Цей файл повністю автономний — усі ваші картки та прогрес зберігаються прямо в пам’яті пристрою.</p>
+        <ul>
+          <li><strong>На iPad / iPhone (Safari):</strong> відкрийте файл у Safari → натисніть <em>«Поділитися»</em> → оберіть <em>«На Початковий екран»</em>.</li>
+          <li><strong>На Android (Google Pixel / Chrome):</strong> відкрийте файл у Chrome → натисніть <em>«⋮»</em> → оберіть <em>«Додати на головний екран»</em>.</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>2. Як вчитися ефективно (3 режими)</h3>
+        <ul>
+          <li><strong>Слова + ES → UK:</strong> швидко згадувати терміни на кшталт <em>cervical</em>, <em>camilla</em>, <em>hueco</em>.</li>
+          <li><strong>Цілі речення + ES → UK:</strong> тренувати розуміння реальних повідомлень клієнтів із WhatsApp/Instagram.</li>
+          <li><strong>UK → ES:</strong> вчитися самій будувати фрази іспанською, а потім звіряти з переворотом і озвучкою.</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>3. Кнопка «🐢 Повільно» та «↻ Повторити»</h3>
+        <p>Якщо важко розібрати слова на слух, натисніть <strong>🐢 Повільно</strong> — голос прочитає речення на швидкості 0.65×. А якщо картка ще плутається, натисніть <strong>↻ Повторити</strong>, і вона потрапить у фільтр <em>«На повторення»</em>.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Готово!</div>
+
+  <script>
+    const defaultWordCards = [
+      {
+        id: "w1",
+        type: "words",
+        cat: "Зони тіла",
+        word: "la zona cervical",
+        uk: "шийна / шийно-комірцева зона",
+        usted: "Sí, en el masaje relajante va incluida la zona cervical.",
+        tu: "Sí, en el masaje relajante va incluida la zona cervical.",
+        exUk: "Так, у розслаблюючий масаж входить шийна зона.",
+        why: "Слово «cervical» походить від латинського cervix (шия). В Іспанії клієнти часто кажуть просто «cervical» або «las cervicales», маючи на увазі шию та верх плечей."
+      },
+      {
+        id: "w2",
+        type: "words",
+        cat: "Зони тіла",
+        word: "la contractura",
+        uk: "м’язовий зажим / контрактура",
+        usted: "Si tiene una contractura, le recomiendo el masaje descontracturante.",
+        tu: "Si tienes una contractura, te recomiendo el masaje descontracturante.",
+        exUk: "Якщо є зажим, рекомендую десконтрактуральний (глибокий) масаж.",
+        why: "Іспанці майже не кажуть «затиснуті м’язи» — вони використовують термін «contractura». Тому й масаж називається «descontracturante» (des- = прибрати + contractura)."
+      },
+      {
+        id: "w3",
+        type: "words",
+        cat: "Запис і час",
+        word: "tener hueco",
+        uk: "мати вільне «вікно» / місце",
+        usted: "El lunes tengo hueco a las 17:00. ¿Le viene bien?",
+        tu: "El lunes tengo hueco a las 17:00. ¿Te viene bien?",
+        exUk: "У понеділок маю вікно о 17:00. Вам/тобі підходить?",
+        why: "Буквально «hueco» — це «порожнеча» або «вікно». Замість книжного «tengo tiempo libre» у сфері послуг в Іспанії завжди кажуть «tengo hueco»."
+      },
+      {
+        id: "w4",
+        type: "words",
+        cat: "Запис і час",
+        word: "anular la cita",
+        uk: "скасувати запис",
+        usted: "Si no puede venir, avíseme con antelación para anular la cita.",
+        tu: "Si no puedes venir, avísame con antelación para anular la cita.",
+        exUk: "Якщо не зможете прийти, попередьте заздалегідь, щоб скасувати запис.",
+        why: "«Cita» — це запис на прийом/сеанс. «Anular» — скасувати, а «cambiar / reprogramar» — перенести."
+      },
+      {
+        id: "w5",
+        type: "words",
+        cat: "Запис і час",
+        word: "con antelación",
+        uk: "заздалегідь",
+        usted: "Gracias por avisar con antelación.",
+        tu: "Gracias por avisar con antelación.",
+        exUk: "Дякую, що попередили заздалегідь.",
+        why: "У діловому листуванні звучить набагато ввічливіше й природніше, ніж просте «antes»."
+      },
+      {
+        id: "w6",
+        type: "words",
+        cat: "Кабінет і процес",
+        word: "la camilla",
+        uk: "масажний стіл / кушетка",
+        usted: "Por favor, túmbese en la camilla.",
+        tu: "Por favor, túmbate en la camilla.",
+        exUk: "Будь ласка, лягайте на масажний стіл.",
+        why: "Не «mesa» (обідній стіл), а саме «camilla» — так в Іспанії називають масажний стіл або кушетку."
+      },
+      {
+        id: "w7",
+        type: "words",
+        cat: "Кабінет і процес",
+        word: "tumbarse",
+        uk: "лягти (горизонтально)",
+        usted: "Solo tendrá que tumbarse y relajarse.",
+        tu: "Solo tendrás que tumbarte y relajarte.",
+        exUk: "Потрібно буде лише лягти і розслабитися.",
+        why: "Для «лягти на масажний стіл» вживають «tumbarse» (а «acostarse» — більше про лягати спати в ліжко)."
+      },
+      {
+        id: "w8",
+        type: "words",
+        cat: "Кабінет і процес",
+        word: "boca abajo / boca arriba",
+        uk: "на живіт / на спину",
+        usted: "Túmbese boca abajo, por favor.",
+        tu: "Túmbate boca abajo, por favor.",
+        exUk: "Лягайте на живіт, будь ласка.",
+        why: "Буквально «ротом униз» (на живіт) і «ротом угору» (на спину). Найзвичніша команда під час масажу."
+      },
+      {
+        id: "w9",
+        type: "words",
+        cat: "Кабінет і процес",
+        word: "ropa interior desechable",
+        uk: "одноразова білизна",
+        usted: "Si lo prefiere, dispongo de ropa interior desechable.",
+        tu: "Si lo prefieres, tengo ropa interior desechable.",
+        exUk: "Якщо хочете, у мене є одноразова білизна.",
+        why: "«Desechable» (від «desechar» — викидати) означає «одноразовий» (простирадла, рукавички, білизна)."
+      },
+      {
+        id: "w10",
+        type: "words",
+        cat: "Кабінет і процес",
+        word: "presión suave / fuerte",
+        uk: "м’який / сильний натиск",
+        usted: "¿Prefiere una presión suave o más fuerte?",
+        tu: "¿Prefieres una presión suave o más fuerte?",
+        exUk: "Вам подобається м’якший чи сильніший натиск?",
+        why: "Краще питати про «presión» (натиск/тиск), а не про «fuerza» (сила)."
+      },
+      {
+        id: "w11",
+        type: "words",
+        cat: "Межі й відмови",
+        word: "no ofrezco / no hago",
+        uk: "я не пропоную / не роблю",
+        usted: "No hago depilación íntima; solo masajes corporales.",
+        tu: "No hago depilación íntima; solo masajes corporales.",
+        exUk: "Я не роблю інтимну депіляцію; лише масажі тіла.",
+        why: "Коротка формула без виправдань найкраще тримає особисті та професійні межі."
+      },
+      {
+        id: "w12",
+        type: "words",
+        cat: "Межі й відмови",
+        word: "perder el tiempo",
+        uk: "гаяти / втрачати час",
+        usted: "No me haga perder el tiempo ni pierda el suyo.",
+        tu: "No me hagas perder el tiempo ni pierdas el tuyo.",
+        exUk: "Не забирайте мій і свій час.",
+        why: "У «Usted» негативний наказ через Subjuntivo: «no me haga». У «Tú» — «no me hagas»."
+      },
+      {
+        id: "w13",
+        type: "words",
+        cat: "Оплата й документи",
+        word: "bono regalo",
+        uk: "подарунковий сертифікат",
+        usted: "El bono regalo tiene una validez de dos meses.",
+        tu: "El bono regalo tiene una validez de dos meses.",
+        exUk: "Подарунковий сертифікат дійсний два місяці.",
+        why: "Найчастіший термін в Іспанії для сертифікатів на масаж та спа (також «tarjeta regalo»)."
+      },
+      {
+        id: "w14",
+        type: "words",
+        cat: "Оплата й документи",
+        word: "el justificante",
+        uk: "квитанція / підтвердження оплати",
+        usted: "Envíeme el justificante de la transferencia, por favor.",
+        tu: "Envíame el justificante de la transferencia, por favor.",
+        exUk: "Надішліть мені квитанцію про переказ, будь ласка.",
+        why: "В Іспанії банки та бізнеси майже завжди кажуть «justificante» (а «comprobante» частіше в Латинській Америці)."
+      },
+      {
+        id: "w15",
+        type: "words",
+        cat: "Зони тіла",
+        word: "espalda y lumbares",
+        uk: "спина та поперек",
+        usted: "¿Le molesta más la espalda alta o las lumbares?",
+        tu: "¿Te molesta más la espalda alta o las lumbares?",
+        exUk: "Вас більше турбує верх спини чи поперек?",
+        why: "«Las lumbares» — поперек. Глагол «molestar» тут означає «боліти / нити / турбувати»."
+      },
+      {
+        id: "w16",
+        type: "words",
+        cat: "Запис і час",
+        word: "nos entendemos",
+        uk: "ми порозуміємося",
+        usted: "Mañana nos entenderemos sin problema.",
+        tu: "Mañana nos entenderemos sin problema.",
+        exUk: "Завтра ми без проблем зрозуміємо одне одного.",
+        why: "Займенник «nos» робить дієслово «entender» взаємним («одне одного»)."
+      }
+    ];
+
+    const defaultSentenceCards = [
+      {
+        id: "s1",
+        type: "sentences",
+        cat: "Від клієнта",
+        word: "En el relajante va incluido cervical, ¿no? O es aparte.",
+        uk: "У розслаблюючий входить шийна зона, чи ні? Чи це окремо.",
+        usted: "Sí, en el masaje relajante va incluida la zona cervical.",
+        tu: "Sí, en el masaje relajante va incluida la zona cervical.",
+        exUk: "Ваша відповідь: Так, у розслаблюючий масаж шийна зона входить.",
+        why: "Клієнти часто пропускають знак питання на початку (¿) і пишуть «aparte» (окремо) замість цілого речення. «Va incluido» = «включено / входить»."
+      },
+      {
+        id: "s2",
+        type: "sentences",
+        cat: "Від клієнта",
+        word: "Por razones laborales mañana tengo que anular la cita.",
+        uk: "З робочих причин завтра маю скасувати запис.",
+        usted: "Entendido, gracias por avisar con antelación.",
+        tu: "Entendido, gracias por avisar con antelación.",
+        exUk: "Ваша відповідь: Зрозуміло, дякую, що попередили заздалегідь.",
+        why: "«Tengo que...» = «я мушу / мені треба». «Por razones laborales» — ввічлива стандартна фраза для роботи."
+      },
+      {
+        id: "s3",
+        type: "sentences",
+        cat: "Від клієнта",
+        word: "Se me puede complicar, entonces te pondría wasap para anular.",
+        uk: "У мене може не вийти (ускладнитися), тоді я напишу у WhatsApp, щоб скасувати.",
+        usted: "Si finalmente no puede venir, avíseme por WhatsApp con antelación.",
+        tu: "Si finalmente no puedes venir, avísame por WhatsApp con antelación.",
+        exUk: "Ваша відповідь: Якщо зрештою не вийде прийти, попередьте у WhatsApp заздалегідь.",
+        why: "Конструкція «se me puede complicar» буквально означає «мені це може ускладнитися» — дуже типовий іспанський зворот, коли людина не впевнена, чи встигне."
+      },
+      {
+        id: "s4",
+        type: "sentences",
+        cat: "Від клієнта",
+        word: "A ver si mañana nos entendemos.",
+        uk: "Побачимо, чи завтра зрозуміємо одне одного.",
+        usted: "Mañana nos entenderemos sin problema; por escrito ya ha quedado claro.",
+        tu: "Mañana nos entenderemos sin problema; por escrito ya ha quedado claro.",
+        exUk: "Ваша відповідь: Завтра без проблем порозуміємося; письмово вже все зрозуміло.",
+        why: "«A ver si...» — мегапопулярний розмовний початок в Іспанії («подивимося, чи...» / «ану чи...»)."
+      },
+      {
+        id: "s5",
+        type: "sentences",
+        cat: "Мої відповіді",
+        word: "El lunes tengo hueco a las 17:00. ¿Le viene bien?",
+        tu_word: "El lunes tengo hueco a las 17:00. ¿Te viene bien?",
+        uk: "На понеділок маю вільне місце о 17:00. Вам/тобі підходить?",
+        usted: "El lunes tengo hueco a las 17:00. ¿Le viene bien?",
+        tu: "El lunes tengo hueco a las 17:00. ¿Te viene bien?",
+        exUk: "У відповідь клієнт зазвичай пише «Sí, perfecto» або іншу годину.",
+        why: "«¿Le viene bien?» (Usted) / «¿Te viene bien?» (Tú) звучить набагато живіше за «¿Es posible?»."
+      },
+      {
+        id: "s6",
+        type: "sentences",
+        cat: "Мої відповіді",
+        word: "¿Qué masaje ha elegido? Y mañana tengo hueco a las 13:00.",
+        tu_word: "¿Qué masaje has elegido? Y mañana tengo hueco a las 13:00.",
+        uk: "Який масаж ви обрали? І завтра є місце на першу годину.",
+        usted: "¿Qué masaje ha elegido? Y mañana tengo hueco a las 13:00.",
+        tu: "¿Qué masaje has elegido? Y mañana tengo hueco a las 13:00.",
+        exUk: "Питання про тип масажу + одразу конкретна пропозиція часу.",
+        why: "В Іспанії використовують Pretérito Perfecto: «ha elegido» (Usted) / «has elegido» (Tú) для нещодавнього вибору."
+      },
+      {
+        id: "s7",
+        type: "sentences",
+        cat: "Мої відповіді",
+        word: "Solo tendrá que tumbarse, relajarse y traer buen ánimo.",
+        tu_word: "Solo tendrás que tumbarte, relajarte y traer buen ánimo.",
+        uk: "Вам потрібно буде лише лягти, розслабитися і взяти гарний настрій.",
+        usted: "Solo tendrá que tumbarse, relajarse y traer buen ánimo.",
+        tu: "Solo tendrás que tumbarte, relajarte y traer buen ánimo.",
+        exUk: "Тепла й водночас професійна фраза перед сеансом.",
+        why: "Майбутній час: «tendrá que» (Usted) / «tendrás que» (Tú). Дієслова «tumbarse» і «relajarse» залишаються в інфінітиві, а закінчення «-se» переходить у «-te» для «ти»."
+      },
+      {
+        id: "s8",
+        type: "sentences",
+        cat: "Мої відповіді",
+        word: "No me haga perder el tiempo ni pierda el suyo.",
+        tu_word: "No me hagas perder el tiempo ni pierdas el tuyo.",
+        uk: "Не забирайте мій і свій час.",
+        usted: "No me haga perder el tiempo ni pierda el suyo.",
+        tu: "No me hagas perder el tiempo ni pierdas el tuyo.",
+        exUk: "Чітке закриття діалогу з неадекватними запитами.",
+        why: "Коротке «ni» = «ні / ані». Дуже сильна, культурна, але тверда фраза."
+      },
+      {
+        id: "s9",
+        type: "sentences",
+        cat: "Мої відповіді",
+        word: "Hago masajes en A Coruña; en Ferrol, no.",
+        uk: "Я роблю масажі в Ла-Коруньї; у Ферролі — ні.",
+        usted: "Hago masajes en A Coruña; en Ferrol, no.",
+        tu: "Hago masajes en A Coruña; en Ferrol, no.",
+        exUk: "Використовуйте, коли питають про виїзд в інше місто.",
+        why: "Просте речення без зайвих пояснень — іспанці розуміють таку позицію миттєво."
+      },
+      {
+        id: "s10",
+        type: "sentences",
+        cat: "Мої відповіді",
+        word: "Hablo todavía poco español; estoy aprendiendo.",
+        uk: "Я ще мало розмовляю іспанською; я в процесі вивчення.",
+        usted: "Hablo todavía poco español; estoy aprendiendo.",
+        tu: "Hablo todavía poco español; estoy aprendiendo.",
+        exUk: "Коректно знімає очікування вільного спілкування наживо.",
+        why: "«Todavía poco» («ще мало») звучить упевненіше й професійніше, ніж «hablo muy mal» («говорю дуже погано»)."
+      }
+    ];
+
+    const repliesData = [
+      {
+        cat: "Запис і час",
+        title: "Є вікно на понеділок о 17:00",
+        usted: "El lunes tengo hueco a las 17:00. ¿Le viene bien?",
+        tu: "El lunes tengo hueco a las 17:00. ¿Te viene bien?",
+        uk: "У понеділок у мене є вільне місце о 17:00. Вам/тобі підходить?",
+        why: "«Le viene bien» (для Usted) / «Te viene bien» (для Tú) — найприродніший спосіб спитати, чи підходить час."
+      },
+      {
+        cat: "Запис і час",
+        title: "Який масаж обрали + місце на завтра",
+        usted: "¿Qué masaje ha elegido? Y mañana tengo hueco a las 13:00.",
+        tu: "¿Qué masaje has elegido? Y mañana tengo hueco a las 13:00.",
+        uk: "Який масаж ви обрали? І завтра є місце о 13:00.",
+        why: "Pretérito Perfecto: «ha elegido» (Usted) / «has elegido» (Tú) для дії, яка щойно відбулася."
+      },
+      {
+        cat: "Зони тіла",
+        title: "Чи входить шийна зона (cervical)",
+        usted: "Sí, en el masaje relajante va incluida la zona cervical. Solo tendrá que tumbarse, relajarse y traer buen ánimo.",
+        tu: "Sí, en el masaje relajante va incluida la zona cervical. Solo tendrás que tumbarte, relajarte y traer buen ánimo.",
+        uk: "Так, у розслаблюючий масаж шийна зона входить. Вам потрібно буде лише лягти, розслабитися і взяти гарний настрій.",
+        why: "«Va incluida» — жива фраза для послуг в Іспанії («йде включеною»)."
+      },
+      {
+        cat: "Межі й відмови",
+        title: "Відмова від недоречних питань (інтим/депіляція)",
+        usted: "¿Qué preguntas son esas? Cuando se ponía en contacto, ¿no leyó de qué trata esta página? No me haga perder el tiempo ni pierda el suyo.",
+        tu: "¿Qué preguntas son esas? Cuando contactaste, ¿no leíste de qué trata esta página? No me hagas perder el tiempo ni pierdas el tuyo.",
+        uk: "Що це за запитання? Коли ви зверталися, ви хіба не читали, про що ця сторінка? Не забирайте мій і свій час.",
+        why: "Чітко, без емоційних виправдань і без грубої лайки — одразу ставить людину на місце."
+      },
+      {
+        cat: "Межі й відмови",
+        title: "Локація: тільки Ла-Корунья",
+        usted: "Hago masajes en A Coruña; en Ferrol, no.",
+        tu: "Hago masajes en A Coruña; en Ferrol, no.",
+        uk: "Я роблю масажі в Ла-Коруньї; у Ферролі — ні.",
+        why: "Коротка конструкція з крапкою з комою та «no» в кінці робить відповідь гранично ясною."
+      },
+      {
+        cat: "Запис і час",
+        title: "Клієнт скасував запис (ввічлива відповідь)",
+        usted: "Buenas tardes. Entendido, gracias por avisar con antelación. Cuando quiera reprogramar una cita, escríbame por WhatsApp.",
+        tu: "Buenas tardes. Entendido, gracias por avisar con antelación. Cuando quieras reprogramar una cita, escríbeme por WhatsApp.",
+        uk: "Добрий вечір. Зрозуміло, дякую, що попередили заздалегідь. Коли захочете перенести запис, напишіть у WhatsApp.",
+        why: "«Cuando quiera» (Usted) / «cuando quieras» (Tú) — форма Subjuntivo для невизначеного майбутнього часу."
+      },
+      {
+        cat: "Оплата й документи",
+        title: "Передоплата за сертифікат (Bizum / переказ)",
+        usted: "Para el bono regalo (validez de 2 meses), puede pagar por Bizum o transferencia y enviarme el justificante.",
+        tu: "Para el bono regalo (validez de 2 meses), puedes pagar por Bizum o transferencia y enviarme el justificante.",
+        uk: "Для подарункового сертифіката (дійсний 2 місяці) можна оплатити через Bizum або переказом і надіслати квитанцію.",
+        why: "«Validez» (термін дії) та «justificante» (квитанція) — стандартні сервісні слова в Іспанії."
+      }
+    ];
+
+    let currentMode = localStorage.getItem('massage_mode') || 'usted';
+    let deckType = localStorage.getItem('massage_deck_type') || 'words';
+    let direction = localStorage.getItem('massage_direction') || 'es-uk';
+    let learnedIds = JSON.parse(localStorage.getItem('massage_learned_v2') || '[]');
+    let repeatIds = JSON.parse(localStorage.getItem('massage_repeat_v2') || '[]');
+    let customCards = JSON.parse(localStorage.getItem('massage_custom_cards') || '[]');
+
+    let activeCardCat = 'Всі';
+    let activeReplyCat = 'Всі';
+    let filteredCards = [];
+    let currentIndex = 0;
+
+    function getAllCardsForType() {
+      const base = deckType === 'words' ? defaultWordCards : defaultSentenceCards;
+      const custom = customCards.filter(c => c.type === deckType);
+      return [...base, ...custom];
+    }
+
+    function init() {
+      setMode(currentMode, true);
+      setDeckType(deckType, true);
+      setDirection(direction, true);
+      renderReplyCategories();
+      renderReplies();
+      renderCustomList();
+    }
+
+    function setMode(mode, skipToast = false) {
+      currentMode = mode;
+      localStorage.setItem('massage_mode', mode);
+      document.getElementById('btn-usted').classList.toggle('active', mode === 'usted');
+      document.getElementById('btn-tu').classList.toggle('active', mode === 'tu');
+      updateCardView();
+      renderReplies();
+      if (!skipToast) {
+        showToast(mode === 'usted' ? 'Увімкнено форму Usted (Ви)' : 'Увімкнено форму Tú (ти)');
+      }
+    }
+
+    function setDeckType(type, skipToast = false) {
+      deckType = type;
+      localStorage.setItem('massage_deck_type', type);
+      document.getElementById('type-words').classList.toggle('active', type === 'words');
+      document.getElementById('type-sentences').classList.toggle('active', type === 'sentences');
+      activeCardCat = 'Всі';
+      applyCardFilter();
+      if (!skipToast) {
+        showToast(type === 'words' ? 'Режим: окремі слова' : 'Режим: цілі речення');
+      }
+    }
+
+    function setDirection(dir, skipToast = false) {
+      direction = dir;
+      localStorage.setItem('massage_direction', dir);
+      document.getElementById('dir-es-uk').classList.toggle('active', dir === 'es-uk');
+      document.getElementById('dir-uk-es').classList.toggle('active', dir === 'uk-es');
+      document.getElementById('flashcard').classList.remove('flipped');
+      updateCardView();
+      if (!skipToast) {
+        showToast(dir === 'es-uk' ? 'Іспанська → Українська' : 'Українська → Іспанська');
+      }
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (tab === 'add') renderCustomList();
+    }
+
+    function renderCardCategories() {
+      const all = getAllCardsForType();
+      const cats = ['Всі', 'На повторення', ...new Set(all.map(c => c.cat))];
+      const container = document.getElementById('card-categories');
+      container.innerHTML = cats.map(cat => {
+        const isRepeat = cat === 'На повторення';
+        const count = isRepeat ? all.filter(c => repeatIds.includes(c.id)).length : null;
+        const label = isRepeat ? `↻ На повторення (${count})` : cat;
+        return `<button class="cat-pill ${isRepeat ? 'repeat-pill' : ''} ${cat === activeCardCat ? 'active' : ''}" onclick="filterCards('${cat.replace(/'/g, "\'")}')">${label}</button>`;
+      }).join('');
+    }
+
+    function filterCards(cat) {
+      activeCardCat = cat;
+      applyCardFilter();
+    }
+
+    function applyCardFilter() {
+      const all = getAllCardsForType();
+      if (activeCardCat === 'Всі') {
+        filteredCards = [...all];
+      } else if (activeCardCat === 'На повторення') {
+        filteredCards = all.filter(c => repeatIds.includes(c.id));
+      } else {
+        filteredCards = all.filter(c => c.cat === activeCardCat);
+      }
+      currentIndex = 0;
+      document.getElementById('flashcard').classList.remove('flipped');
+      renderCardCategories();
+      updateCardView();
+    }
+
+    function getDisplayEs(card) {
+      if (currentMode === 'tu' && card.tu_word) return card.tu_word;
+      return card.word;
+    }
+
+    function updateCardView() {
+      const all = getAllCardsForType();
+      const cardArea = document.getElementById('card-area');
+      const emptyState = document.getElementById('empty-cards');
+
+      const learnedCount = all.filter(c => learnedIds.includes(c.id)).length;
+      const repeatCount = all.filter(c => repeatIds.includes(c.id)).length;
+      document.getElementById('learned-counter').textContent = `Вивчено: ${learnedCount} • Повторити: ${repeatCount}`;
+      document.getElementById('progress-fill').style.width = all.length ? `${(learnedCount / all.length) * 100}%` : '0%';
+
+      if (!filteredCards.length) {
+        cardArea.style.display = 'none';
+        emptyState.style.display = 'block';
+        document.getElementById('card-counter').textContent = 'Картка 0 з 0';
+        return;
+      }
+
+      cardArea.style.display = 'block';
+      emptyState.style.display = 'none';
+
+      const card = filteredCards[currentIndex];
+      const esMain = getDisplayEs(card);
+      const isSentence = deckType === 'sentences';
+
+      document.getElementById('card-cat-badge').textContent = card.cat;
+      document.getElementById('front-meta').textContent = `Форма: ${currentMode === 'usted' ? 'Usted (Ви)' : 'Tú (ти)'} • ${direction === 'es-uk' ? 'ES → UK' : 'UK → ES'}`;
+
+      const frontEl = document.getElementById('front-text');
+      frontEl.className = isSentence ? 'word-es sentence' : 'word-es';
+
+      if (direction === 'es-uk') {
+        frontEl.textContent = esMain;
+        document.getElementById('front-audio-group').style.visibility = 'visible';
+        document.getElementById('back-main-text').textContent = card.uk;
+      } else {
+        frontEl.textContent = card.uk;
+        document.getElementById('front-audio-group').style.visibility = 'hidden';
+        document.getElementById('back-main-text').textContent = esMain;
+      }
+
+      document.getElementById('back-ex-es').textContent = currentMode === 'usted' ? (card.usted || esMain) : (card.tu || esMain);
+      document.getElementById('back-ex-uk').textContent = card.exUk || '';
+
+      const otherModeLabel = currentMode === 'usted' ? 'На «Tú» (ти):' : 'На «Usted» (Ви):';
+      const otherText = currentMode === 'usted' ? (card.tu || esMain) : (card.usted || esMain);
+      document.getElementById('back-compare').innerHTML = `<strong>${otherModeLabel}</strong> ${otherText}`;
+
+      document.getElementById('why-text').textContent = card.why || 'Без додаткового пояснення.';
+      document.getElementById('card-counter').textContent = `Картка ${currentIndex + 1} з ${filteredCards.length}`;
+
+      const learnBtn = document.getElementById('learn-btn');
+      if (learnedIds.includes(card.id)) {
+        learnBtn.textContent = '✓ Вже вивчено';
+        learnBtn.className = 'ctrl-btn learned';
+      } else {
+        learnBtn.textContent = '✓ Вивчено';
+        learnBtn.className = 'ctrl-btn primary';
+      }
+
+      const repeatBtn = document.getElementById('repeat-btn');
+      repeatBtn.classList.toggle('active', repeatIds.includes(card.id));
+    }
+
+    function flipCard() {
+      document.getElementById('flashcard').classList.toggle('flipped');
+    }
+
+    function nextCard() {
+      if (!filteredCards.length) return;
+      document.getElementById('flashcard').classList.remove('flipped');
+      setTimeout(() => {
+        currentIndex = (currentIndex + 1) % filteredCards.length;
+        updateCardView();
+      }, 140);
+    }
+
+    function prevCard() {
+      if (!filteredCards.length) return;
+      document.getElementById('flashcard').classList.remove('flipped');
+      setTimeout(() => {
+        currentIndex = (currentIndex - 1 + filteredCards.length) % filteredCards.length;
+        updateCardView();
+      }, 140);
+    }
+
+    function toggleLearned() {
+      const card = filteredCards[currentIndex];
+      if (!card) return;
+      if (learnedIds.includes(card.id)) {
+        learnedIds = learnedIds.filter(id => id !== card.id);
+      } else {
+        learnedIds.push(card.id);
+        repeatIds = repeatIds.filter(id => id !== card.id);
+      }
+      localStorage.setItem('massage_learned_v2', JSON.stringify(learnedIds));
+      localStorage.setItem('massage_repeat_v2', JSON.stringify(repeatIds));
+      renderCardCategories();
+      updateCardView();
+    }
+
+    function toggleRepeat() {
+      const card = filteredCards[currentIndex];
+      if (!card) return;
+      if (repeatIds.includes(card.id)) {
+        repeatIds = repeatIds.filter(id => id !== card.id);
+      } else {
+        repeatIds.push(card.id);
+        learnedIds = learnedIds.filter(id => id !== card.id);
+      }
+      localStorage.setItem('massage_repeat_v2', JSON.stringify(repeatIds));
+      localStorage.setItem('massage_learned_v2', JSON.stringify(learnedIds));
+      if (activeCardCat === 'На повторення') {
+        applyCardFilter();
+      } else {
+        renderCardCategories();
+        updateCardView();
+      }
+    }
+
+    function speakText(text, rate = 0.92) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Озвучка не підтримується в цьому браузері');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'es-ES';
+      utter.rate = rate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakFront(rate) {
+      const card = filteredCards[currentIndex];
+      if (!card || direction !== 'es-uk') return;
+      speakText(getDisplayEs(card), rate);
+    }
+
+    function speakBack(rate) {
+      const card = filteredCards[currentIndex];
+      if (!card) return;
+      const text = currentMode === 'usted' ? (card.usted || getDisplayEs(card)) : (card.tu || getDisplayEs(card));
+      speakText(text, rate);
+    }
+
+    // Add Custom Cards (YouTube etc.)
+    function addCustomCard() {
+      const type = document.getElementById('new-type').value;
+      const cat = document.getElementById('new-cat').value.trim() || 'З YouTube / Відео';
+      const es = document.getElementById('new-es').value.trim();
+      const uk = document.getElementById('new-uk').value.trim();
+      const exEs = document.getElementById('new-ex-es').value.trim();
+      const why = document.getElementById('new-why').value.trim();
+
+      if (!es || !uk) {
+        showToast('Заповніть іспанське слово та переклад');
+        return;
+      }
+
+      const newCard = {
+        id: 'c_' + Date.now(),
+        type,
+        cat,
+        word: es,
+        uk,
+        usted: exEs || es,
+        tu: exEs || es,
+        exUk: exEs ? `Переклад: ${uk}` : '',
+        why: why || 'Додано вами вручну (YouTube / практика).'
+      };
+
+      customCards.unshift(newCard);
+      localStorage.setItem('massage_custom_cards', JSON.stringify(customCards));
+
+      document.getElementById('new-es').value = '';
+      document.getElementById('new-uk').value = '';
+      document.getElementById('new-ex-es').value = '';
+      document.getElementById('new-why').value = '';
+
+      showToast('Картку збережено! Вона вже у тренажері');
+      renderCustomList();
+      if (deckType === type) applyCardFilter();
+    }
+
+    function deleteCustomCard(id) {
+      customCards = customCards.filter(c => c.id !== id);
+      localStorage.setItem('massage_custom_cards', JSON.stringify(customCards));
+      renderCustomList();
+      applyCardFilter();
+      showToast('Картку видалено');
+    }
+
+    function renderCustomList() {
+      const el = document.getElementById('custom-list');
+      if (!customCards.length) {
+        el.innerHTML = '<p style="font-size:13px; color:var(--muted);">Поки немає власних карток. Додайте першу вище!</p>';
+        return;
+      }
+      el.innerHTML = customCards.map(c => `
+        <div class="custom-item">
+          <div>
+            <div style="font-weight:700; font-size:14px;">${c.word}</div>
+            <div style="font-size:12.5px; color:var(--muted);">${c.uk} • ${c.cat} (${c.type === 'words' ? 'слово' : 'речення'})</div>
+          </div>
+          <button class="del-btn" onclick="deleteCustomCard('${c.id}')">Видалити</button>
+        </div>
+      `).join('');
+    }
+
+    // Quick Replies
+    function renderReplyCategories() {
+      const cats = ['Всі', ...new Set(repliesData.map(r => r.cat))];
+      const container = document.getElementById('reply-categories');
+      container.innerHTML = cats.map(cat => `
+        <button class="cat-pill ${cat === activeReplyCat ? 'active' : ''}" onclick="filterReplies('${cat}')">${cat}</button>
+      `).join('');
+    }
+
+    function filterReplies(cat) {
+      activeReplyCat = cat;
+      renderReplyCategories();
+      renderReplies();
+    }
+
+    function renderReplies() {
+      const q = document.getElementById('reply-search').value.toLowerCase().trim();
+      const list = document.getElementById('replies-list');
+      const items = repliesData.filter(r => {
+        const matchCat = activeReplyCat === 'Всі' || r.cat === activeReplyCat;
+        const text = `${r.title} ${r.usted} ${r.tu} ${r.uk} ${r.why}`.toLowerCase();
+        return matchCat && (!q || text.includes(q));
+      });
+
+      if (!items.length) {
+        list.innerHTML = '<p style="text-align:center; color:var(--muted); padding:20px;">Нічого не знайдено</p>';
+        return;
+      }
+
+      list.innerHTML = items.map(r => {
+        const esText = currentMode === 'usted' ? r.usted : r.tu;
+        const safeEs = esText.replace(/'/g, "\'");
+        return `
+          <div class="reply-card">
+            <div class="reply-header">
+              <div class="reply-title">${r.title}</div>
+              <span class="badge">${r.cat}</span>
+            </div>
+            <div class="reply-es">${esText}</div>
+            <div class="reply-uk">${r.uk}</div>
+            <div class="reply-why"><strong>💡 Чому так:</strong> ${r.why}</div>
+            <div class="reply-actions">
+              <button class="copy-btn" onclick="copyText('${safeEs}', this)">📋 Копіювати (${currentMode === 'usted' ? 'Usted' : 'Tú'})</button>
+              <button class="audio-btn" onclick="speakText('${safeEs}', 0.95)">🔊</button>
+              <button class="audio-btn" onclick="speakText('${safeEs}', 0.65)">🐢</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = '✓ Скопійовано';
+        btn.classList.add('copied');
+        showToast('Фразу скопійовано!');
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.classList.remove('copied');
+        }, 1500);
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    init();
+  </script>
+</body>
+</html>

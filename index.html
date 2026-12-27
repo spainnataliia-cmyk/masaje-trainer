@@ -734,6 +734,110 @@
     .toast.show {
       transform: translateX(-50%) translateY(0);
     }
+
+    /* Written practice */
+    .write-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 16px;
+      margin-bottom: 14px;
+    }
+
+    .write-prompt-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 14px 0 6px;
+    }
+
+    .write-prompt {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .write-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .write-input {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 16px;
+      line-height: 1.4;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+      resize: vertical;
+    }
+
+    .write-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .write-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .write-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .write-feedback {
+      display: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 14.5px;
+      line-height: 1.45;
+    }
+
+    .write-feedback.show { display: block; }
+    .write-feedback.ok { background: #E7F2EA; color: #245C36; border: 1px solid #B7D7C2; }
+    .write-feedback.accent { background: #FFF6E4; color: #6A4A12; border: 1px solid #E6D3A4; }
+    .write-feedback.bad { background: var(--danger-light); color: #7A3B2A; border: 1px solid #E7BEB2; }
+    .write-feedback.info { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+
+    .write-feedback .fb-title { font-weight: 800; margin-bottom: 6px; }
+    .write-feedback .fb-line { margin-top: 4px; }
+    .write-feedback .fb-es { font-weight: 700; }
+    .write-score { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+
+    .accent-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .accent-key {
+      min-width: 40px;
+      min-height: 40px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .accent-key:active { transform: scale(0.96); }
   </style>
 </head>
 <body>
@@ -765,6 +869,7 @@
 
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('cards', this)">🗂 Картки</button>
+      <button class="tab-btn" onclick="switchTab('write', this)">✍️ Письмо</button>
       <button class="tab-btn" onclick="switchTab('replies', this)">💬 Шаблони</button>
       <button class="tab-btn" onclick="switchTab('add', this)">➕ Додати з YouTube</button>
       <button class="tab-btn" onclick="switchTab('guide', this)">📱 Довідка</button>
@@ -854,6 +959,67 @@
       </div>
     </section>
 
+
+    <!-- WRITTEN PRACTICE TAB -->
+    <section id="tab-write" class="section">
+      <div class="study-toolbar">
+        <div class="seg-group" aria-label="Що писати">
+          <button class="seg-btn" id="write-type-words" onclick="setWriteType('words')">Слова</button>
+          <button class="seg-btn active" id="write-type-sentences" onclick="setWriteType('sentences')">Цілі речення</button>
+        </div>
+      </div>
+
+      <div class="categories" id="write-categories"></div>
+
+      <div class="progress-wrap">
+        <span id="write-counter">Завдання 1 з 1</span>
+        <span id="write-score">Правильно: 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="write-progress-fill"></div>
+      </div>
+
+      <div id="write-area">
+        <div class="write-card">
+          <div class="card-top">
+            <span class="badge" id="write-cat-badge">Категорія</span>
+            <span class="badge accent" id="write-mode-badge">Usted (Ви)</span>
+          </div>
+          <div class="write-prompt-label" id="write-prompt-label">Перекладіть іспанською:</div>
+          <div class="write-prompt" id="write-prompt"></div>
+          <p class="write-note">Напишіть відповідь самі. Правильний варіант з’явиться лише після перевірки. Приймаються і Usted, і Tú.</p>
+          <label for="write-input" class="write-prompt-label">Ваша відповідь іспанською</label>
+          <textarea id="write-input" class="write-input" rows="3" lang="es" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Напишіть тут іспанською…" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); checkWrittenAnswer();}"></textarea>
+          <div class="accent-bar" aria-label="Іспанські літери">
+            <button type="button" class="accent-key" onclick="insertWriteChar('á')">á</button>
+            <button type="button" class="accent-key" onclick="insertWriteChar('é')">é</button>
+            <button type="button" class="accent-key" onclick="insertWriteChar('í')">í</button>
+            <button type="button" class="accent-key" onclick="insertWriteChar('ó')">ó</button>
+            <button type="button" class="accent-key" onclick="insertWriteChar('ú')">ú</button>
+            <button type="button" class="accent-key" onclick="insertWriteChar('ñ')">ñ</button>
+            <button type="button" class="accent-key" onclick="insertWriteChar('ü')">ü</button>
+            <button type="button" class="accent-key" onclick="insertWriteChar('¿')">¿</button>
+            <button type="button" class="accent-key" onclick="insertWriteChar('¡')">¡</button>
+          </div>
+          <div class="write-actions">
+            <button class="ctrl-btn primary" id="write-check-btn" onclick="checkWrittenAnswer()">Перевірити</button>
+            <button class="ctrl-btn" onclick="nextWriteCard()">Далі →</button>
+          </div>
+          <div class="write-feedback" id="write-feedback" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="write-nav">
+          <button class="ctrl-btn" onclick="prevWriteCard()">← Назад</button>
+          <button class="ctrl-btn" onclick="nextWriteCard()">Далі →</button>
+        </div>
+      </div>
+
+      <div id="write-empty" class="empty-state" style="display:none;">
+        <p><strong>У цій категорії поки немає карток.</strong></p>
+        <p style="font-size:13px; margin-top:6px;">Оберіть іншу категорію.</p>
+      </div>
+    </section>
+
     <!-- QUICK REPLIES TAB -->
     <section id="tab-replies" class="section">
       <input type="text" class="search-input" id="reply-search" placeholder="Пошук: понеділок, шия, депіляція, Bizum..." oninput="renderReplies()">
@@ -926,6 +1092,7 @@
           <li><strong>Слова + ES → UK:</strong> швидко згадувати терміни на кшталт <em>cervical</em>, <em>camilla</em>, <em>hueco</em>.</li>
           <li><strong>Цілі речення + ES → UK:</strong> тренувати розуміння реальних повідомлень клієнтів із WhatsApp/Instagram.</li>
           <li><strong>UK → ES:</strong> вчитися самій будувати фрази іспанською, а потім звіряти з переворотом і озвучкою.</li>
+          <li><strong>✍️ Письмо:</strong> бачите українське речення або слово й пишете переклад іспанською прямо в тренажері. Натисніть «Перевірити». Приймаються варіанти Usted і Tú, регістр літер, зайві пробіли й розділові знаки не враховуються. Якщо бракує лише наголосу, тренажер підкаже це окремо.</li>
         </ul>
       </div>
       <div class="guide-card">
@@ -1923,6 +2090,7 @@
       renderReplyCategories();
       renderReplies();
       renderCustomList();
+      applyWriteFilter();
     }
 
     function setMode(mode, skipToast = false) {
@@ -1932,6 +2100,8 @@
       document.getElementById('btn-tu').classList.toggle('active', mode === 'tu');
       updateCardView();
       renderReplies();
+      const writeBadge = document.getElementById('write-mode-badge');
+      if (writeBadge) writeBadge.textContent = mode === 'usted' ? 'Usted (Ви)' : 'Tú (ти)';
       if (!skipToast) {
         showToast(mode === 'usted' ? 'Увімкнено форму Usted (Ви)' : 'Увімкнено форму Tú (ти)');
       }
@@ -1967,6 +2137,7 @@
       btn.classList.add('active');
       document.getElementById('tab-' + tab).classList.add('active');
       if (tab === 'add') renderCustomList();
+      if (tab === 'write') refreshWriteDeck();
     }
 
     function renderCardCategories() {
@@ -2284,6 +2455,316 @@
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 2200);
     }
+
+
+    // Written practice (UK → ES typing). Does not touch learned/repeat/custom storage.
+    let writeType = 'sentences';
+    let writeCat = 'Всі';
+    let writeList = [];
+    let writeIndex = 0;
+    let writeChecked = false;
+    let writeCorrectCount = 0;
+    let writeAttemptCount = 0;
+
+
+    function refreshWriteDeck() {
+      const currentId = writeList[writeIndex] ? writeList[writeIndex].id : null;
+      const all = getWriteDeck();
+      if (writeCat !== 'Всі' && !all.some(c => c.cat === writeCat)) writeCat = 'Всі';
+      writeList = writeCat === 'Всі' ? [...all] : all.filter(c => c.cat === writeCat);
+      const idx = currentId ? writeList.findIndex(c => c.id === currentId) : -1;
+      renderWriteCategories();
+      if (idx === -1) {
+        writeIndex = 0;
+        updateWriteView();
+        return;
+      }
+      writeIndex = idx;
+      const area = document.getElementById('write-area');
+      const empty = document.getElementById('write-empty');
+      if (!writeList.length) {
+        area.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+      }
+      area.style.display = 'block';
+      empty.style.display = 'none';
+      document.getElementById('write-counter').textContent = `Завдання ${writeIndex + 1} з ${writeList.length}`;
+      document.getElementById('write-progress-fill').style.width = `${((writeIndex + 1) / writeList.length) * 100}%`;
+      document.getElementById('write-mode-badge').textContent = currentMode === 'usted' ? 'Usted (Ви)' : 'Tú (ти)';
+    }
+
+    function getWriteDeck() {
+      const base = writeType === 'words' ? defaultWordCards : defaultSentenceCards;
+      const custom = customCards.filter(c => c.type === writeType);
+      return [...base, ...custom];
+    }
+
+    function setWriteType(type) {
+      writeType = type;
+      document.getElementById('write-type-words').classList.toggle('active', type === 'words');
+      document.getElementById('write-type-sentences').classList.toggle('active', type === 'sentences');
+      writeCat = 'Всі';
+      applyWriteFilter();
+    }
+
+    function renderWriteCategories() {
+      const all = getWriteDeck();
+      const cats = ['Всі', ...new Set(all.map(c => c.cat))];
+      const container = document.getElementById('write-categories');
+      container.innerHTML = cats.map(cat =>
+        `<button class="cat-pill ${cat === writeCat ? 'active' : ''}" onclick="filterWriteCards('${String(cat).replace(/'/g, "\\'")}')">${cat}</button>`
+      ).join('');
+    }
+
+    function filterWriteCards(cat) {
+      writeCat = cat;
+      applyWriteFilter();
+    }
+
+    function applyWriteFilter() {
+      const all = getWriteDeck();
+      writeList = writeCat === 'Всі' ? [...all] : all.filter(c => c.cat === writeCat);
+      writeIndex = 0;
+      renderWriteCategories();
+      updateWriteView();
+    }
+
+    function splitSlashAlternatives(text) {
+      const raw = String(text || '').trim();
+      if (!raw) return [];
+      const parts = raw.split(/\s*\/\s*/).map(p => p.trim()).filter(Boolean);
+      const out = [raw, ...parts];
+      if (parts.length === 2) {
+        const aw = parts[0].split(/\s+/);
+        const bw = parts[1].split(/\s+/);
+        if (bw.length < aw.length) {
+          out.push([...aw.slice(0, aw.length - bw.length), ...bw].join(' '));
+        }
+      }
+      return out;
+    }
+
+    function uniqueTexts(list) {
+      const seen = new Set();
+      const out = [];
+      for (const item of list) {
+        const key = String(item || '').trim();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        out.push(key);
+      }
+      return out;
+    }
+
+    function getExpectedAnswers(card) {
+      const usted = [];
+      const tu = [];
+      const push = (arr, value) => {
+        for (const part of splitSlashAlternatives(value)) arr.push(part);
+      };
+      const isWord = (card.type || writeType) === 'words';
+      push(usted, card.word);
+      if (card.tu_word) push(tu, card.tu_word);
+      if (!isWord) {
+        // For sentences, usted/tu are the register variants of the same phrase.
+        // For custom sentences, usted/tu may hold an example sentence, so only
+        // accept them when they match the card phrase or a stored register form.
+        const sameAsPhrase = (value) => {
+          if (!value) return false;
+          const n = normalizeAnswer(value);
+          return [card.word, card.tu_word].some(v => v && normalizeAnswer(v) === n);
+        };
+        if (card.usted && (sameAsPhrase(card.usted) || !String(card.id || '').startsWith('c_'))) push(usted, card.usted);
+        if (card.tu && (sameAsPhrase(card.tu) || !String(card.id || '').startsWith('c_'))) push(tu, card.tu);
+      }
+      if (!tu.length) push(tu, card.word);
+      return { usted: uniqueTexts(usted), tu: uniqueTexts(tu) };
+    }
+
+    function normalizeAnswer(text) {
+      return String(text || '')
+        .normalize('NFC')
+        .toLowerCase()
+        .replace(/[¿?¡!.,;:…"“”«»„'’`´()\[\]{}]/g, ' ')
+        .replace(/[—–-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function stripSpanishAccents(text) {
+      return String(text || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u0302\u0304-\u0308\u030A-\u0311]/g, '')
+        .normalize('NFC');
+    }
+
+    function stripAllMarks(text) {
+      return String(text || '').normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');
+    }
+
+    function matchAnswer(userRaw, answers) {
+      const user = normalizeAnswer(userRaw);
+      const userAcc = stripSpanishAccents(user);
+      const userAll = stripAllMarks(user);
+      let accentHit = null;
+      let enieHit = null;
+      for (const ans of answers) {
+        const target = normalizeAnswer(ans);
+        if (user === target) return { level: 'exact', answer: ans };
+        if (!accentHit && userAcc === stripSpanishAccents(target) && user !== target) {
+          accentHit = { level: 'accent', answer: ans };
+        }
+        if (!enieHit && userAll === stripAllMarks(target) && userAcc !== stripSpanishAccents(target)) {
+          enieHit = { level: 'enie', answer: ans };
+        }
+      }
+      return accentHit || enieHit || null;
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatAnswerLines(expected) {
+      const usted = expected.usted[0] || '';
+      const tu = expected.tu[0] || '';
+      const same = normalizeAnswer(usted) === normalizeAnswer(tu);
+      if (same || !tu) {
+        return `<div class="fb-line">Правильна відповідь: <span class="fb-es">${escapeHtml(usted || tu)}</span></div>`;
+      }
+      return `<div class="fb-line">Usted (Ви): <span class="fb-es">${escapeHtml(usted)}</span></div>
+        <div class="fb-line">Tú (ти): <span class="fb-es">${escapeHtml(tu)}</span></div>`;
+    }
+
+    function extraAlternatives(expected) {
+      const extras = uniqueTexts([...expected.usted.slice(1), ...expected.tu.slice(1)])
+        .filter(x => normalizeAnswer(x) !== normalizeAnswer(expected.usted[0] || '') && normalizeAnswer(x) !== normalizeAnswer(expected.tu[0] || ''));
+      if (!extras.length) return '';
+      return `<div class="fb-line">Також правильно: <span class="fb-es">${extras.map(escapeHtml).join(' · ')}</span></div>`;
+    }
+
+    function showWriteFeedback(kind, html) {
+      const box = document.getElementById('write-feedback');
+      box.className = 'write-feedback show ' + kind;
+      box.innerHTML = html;
+    }
+
+    function clearWriteFeedback() {
+      const box = document.getElementById('write-feedback');
+      box.className = 'write-feedback';
+      box.innerHTML = '';
+      writeChecked = false;
+    }
+
+    function updateWriteScore() {
+      document.getElementById('write-score').textContent = `Правильно: ${writeCorrectCount} з ${writeAttemptCount}`;
+    }
+
+    function updateWriteView() {
+      const area = document.getElementById('write-area');
+      const empty = document.getElementById('write-empty');
+      updateWriteScore();
+      if (!writeList.length) {
+        area.style.display = 'none';
+        empty.style.display = 'block';
+        document.getElementById('write-counter').textContent = 'Завдання 0 з 0';
+        document.getElementById('write-progress-fill').style.width = '0%';
+        return;
+      }
+      area.style.display = 'block';
+      empty.style.display = 'none';
+      if (writeIndex >= writeList.length) writeIndex = 0;
+      const card = writeList[writeIndex];
+      document.getElementById('write-cat-badge').textContent = card.cat || '';
+      document.getElementById('write-mode-badge').textContent = currentMode === 'usted' ? 'Usted (Ви)' : 'Tú (ти)';
+      document.getElementById('write-prompt-label').textContent = writeType === 'words' ? 'Напишіть іспанською це слово:' : 'Перекладіть іспанською:';
+      document.getElementById('write-prompt').textContent = card.uk || '';
+      document.getElementById('write-counter').textContent = `Завдання ${writeIndex + 1} з ${writeList.length}`;
+      document.getElementById('write-progress-fill').style.width = `${((writeIndex + 1) / writeList.length) * 100}%`;
+      const input = document.getElementById('write-input');
+      input.value = '';
+      clearWriteFeedback();
+    }
+
+    function insertWriteChar(ch) {
+      const input = document.getElementById('write-input');
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      input.value = input.value.slice(0, start) + ch + input.value.slice(end);
+      const pos = start + ch.length;
+      input.focus();
+      input.setSelectionRange(pos, pos);
+    }
+
+    function checkWrittenAnswer() {
+      const card = writeList[writeIndex];
+      if (!card) return;
+      const input = document.getElementById('write-input');
+      const user = input.value;
+      if (!normalizeAnswer(user)) {
+        showWriteFeedback('info', '<div class="fb-title">Напишіть відповідь іспанською</div><div class="fb-line">Потім натисніть «Перевірити». Відповідь поки не показуємо.</div>');
+        return;
+      }
+      const expected = getExpectedAnswers(card);
+      const selected = currentMode === 'tu' ? expected.tu : expected.usted;
+      const other = currentMode === 'tu' ? expected.usted : expected.tu;
+      const selectedHit = matchAnswer(user, selected);
+      const otherHit = matchAnswer(user, other);
+      const hit = (selectedHit && selectedHit.level === 'exact') ? selectedHit
+        : (otherHit && otherHit.level === 'exact') ? otherHit
+        : (selectedHit || otherHit);
+
+      if (!writeChecked) {
+        writeAttemptCount += 1;
+        if (hit && hit.level === 'exact') writeCorrectCount += 1;
+        writeChecked = true;
+        updateWriteScore();
+      }
+
+      if (!hit) {
+        showWriteFeedback('bad', `<div class="fb-title">❌ Поки що не так</div>
+          <div class="fb-line">Ваша відповідь: <span class="fb-es">${escapeHtml(user.trim())}</span></div>
+          ${formatAnswerLines(expected)}${extraAlternatives(expected)}`);
+        return;
+      }
+
+      const matchedOther = !(selectedHit && selectedHit.level === hit.level) && !!otherHit;
+      const otherLabel = currentMode === 'tu' ? 'Usted (Ви)' : 'Tú (ти)';
+      const registerNote = matchedOther && normalizeAnswer(expected.usted[0] || '') !== normalizeAnswer(expected.tu[0] || '')
+        ? `<div class="fb-line">Це правильний варіант для форми «${otherLabel}».</div>`
+        : '';
+
+      if (hit.level === 'exact') {
+        showWriteFeedback('ok', `<div class="fb-title">✅ Правильно!</div>${registerNote}${formatAnswerLines(expected)}`);
+        return;
+      }
+
+      const accentTitle = hit.level === 'enie'
+        ? '🟡 Майже правильно: перевірте літеру ñ або наголоси'
+        : '🟡 Майже правильно: перевірте іспанські наголоси';
+      showWriteFeedback('accent', `<div class="fb-title">${accentTitle}</div>
+        <div class="fb-line">Слова ті самі, але є різниця в наголосі або літері ñ. Це не зараховано як повна помилка.</div>
+        <div class="fb-line">Ваша відповідь: <span class="fb-es">${escapeHtml(user.trim())}</span></div>
+        ${registerNote}${formatAnswerLines(expected)}`);
+    }
+
+    function nextWriteCard() {
+      if (!writeList.length) return;
+      writeIndex = (writeIndex + 1) % writeList.length;
+      updateWriteView();
+    }
+
+    function prevWriteCard() {
+      if (!writeList.length) return;
+      writeIndex = (writeIndex - 1 + writeList.length) % writeList.length;
+      updateWriteView();
+    }
+
 
     init();
   </script>

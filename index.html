@@ -838,6 +838,204 @@
     }
 
     .accent-key:active { transform: scale(0.96); }
+
+    /* Listening mode (🎧 Слухати) */
+    .listen-card {
+      text-align: center;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .listen-card .card-top { text-align: left; }
+
+    .listen-status {
+      display: inline-flex;
+      align-self: center;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 32px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .listen-status.uk { background: #EEF1FA; color: #3D4F86; }
+    .listen-status.think { background: #FFF6E4; color: #6A4A12; }
+    .listen-status.es { background: var(--primary-light); color: var(--primary); }
+    .listen-status.paused { background: var(--accent-light); color: #8A5436; }
+
+    .listen-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .listen-uk {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .listen-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 18px 0 14px;
+    }
+
+    .listen-es {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--primary);
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-wrap: anywhere;
+      transition: opacity 0.25s ease;
+    }
+
+    .listen-es.hidden-es {
+      color: var(--muted);
+      font-size: 30px;
+      letter-spacing: 4px;
+      font-weight: 600;
+    }
+
+    .listen-es.revealed { animation: listenReveal 0.35s ease; }
+
+    @keyframes listenReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .listen-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .listen-controls .ctrl-btn {
+      min-height: 50px;
+      font-size: 14px;
+    }
+
+    .listen-controls .listen-sub {
+      grid-column: span 1;
+    }
+
+    .listen-subrow {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .listen-subrow .ctrl-btn { min-height: 44px; }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .listen-settings {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .listen-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+
+    .listen-row:first-child { padding-top: 0; }
+    .listen-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .listen-row-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .listen-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .listen-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .listen-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--border);
+      flex: none;
+      transition: background 0.2s;
+    }
+
+    .listen-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+    }
+
+    .listen-toggle input:checked + .listen-switch { background: var(--primary); }
+    .listen-toggle input:checked + .listen-switch::after { transform: translateX(20px); }
+    .listen-toggle input:focus-visible + .listen-switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .listen-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0 2px 12px;
+    }
+
+    .listen-note.warn {
+      background: #FFF6E4;
+      color: #6A4A12;
+      border: 1px solid #E6D3A4;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
   </style>
 </head>
 <body>
@@ -870,6 +1068,7 @@
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('cards', this)">🗂 Картки</button>
       <button class="tab-btn" onclick="switchTab('write', this)">✍️ Письмо</button>
+      <button class="tab-btn" onclick="switchTab('listen', this)">🎧 Слухати</button>
       <button class="tab-btn" onclick="switchTab('replies', this)">💬 Шаблони</button>
       <button class="tab-btn" onclick="switchTab('add', this)">➕ Додати з YouTube</button>
       <button class="tab-btn" onclick="switchTab('guide', this)">📱 Довідка</button>
@@ -1020,6 +1219,98 @@
       </div>
     </section>
 
+
+    <!-- LISTENING MODE TAB -->
+    <section id="tab-listen" class="section">
+      <div class="study-toolbar">
+        <div class="seg-group" aria-label="Що слухати">
+          <button class="seg-btn active" id="listen-type-words" onclick="setListenType('words')">Слова</button>
+          <button class="seg-btn" id="listen-type-sentences" onclick="setListenType('sentences')">Цілі речення</button>
+        </div>
+        <div class="seg-group" aria-label="Порядок карток">
+          <button class="seg-btn active" id="listen-order-seq" onclick="setListenShuffle(false)">По порядку</button>
+          <button class="seg-btn" id="listen-order-shuffle" onclick="setListenShuffle(true)">🔀 Перемішати</button>
+        </div>
+      </div>
+
+      <div class="categories" id="listen-categories"></div>
+
+      <div class="progress-wrap">
+        <span id="listen-counter">Картка 1 з 1</span>
+        <span id="listen-mode-label">Usted (Ви)</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="listen-progress-fill"></div>
+      </div>
+
+      <div id="listen-area">
+        <div class="write-card listen-card">
+          <div class="card-top">
+            <span class="badge" id="listen-cat-badge">Категорія</span>
+            <span class="badge accent" id="listen-mode-badge">Usted (Ви)</span>
+          </div>
+          <div class="listen-status" id="listen-status" role="status" aria-live="polite">Натисніть «▶ Слухати»</div>
+          <div class="listen-label">Українською</div>
+          <div class="listen-uk" id="listen-uk" lang="uk"></div>
+          <div class="listen-divider"></div>
+          <div class="listen-label">Іспанською</div>
+          <div class="listen-es hidden-es" id="listen-es" lang="es">?</div>
+        </div>
+
+        <div class="listen-controls">
+          <button class="ctrl-btn" id="listen-prev-btn" onclick="prevListenCard()">← Назад</button>
+          <button class="ctrl-btn primary" id="listen-play-btn" onclick="playListen()">▶ Слухати</button>
+          <button class="ctrl-btn" id="listen-next-btn" onclick="nextListenCard()">Далі →</button>
+          <div class="listen-subrow">
+            <button class="ctrl-btn" id="listen-pause-btn" onclick="pauseListen()">⏸ Пауза</button>
+            <button class="ctrl-btn" id="listen-stop-btn" onclick="stopListen()">■ Стоп</button>
+          </div>
+        </div>
+
+        <div class="listen-settings">
+          <div class="listen-row">
+            <span class="listen-row-label">⏱ Пауза, щоб подумати</span>
+            <div class="seg-group" id="listen-pause-group" role="group" aria-label="Тривалість паузи">
+              <button class="seg-btn" data-sec="2" onclick="setListenPause(2)">2 с</button>
+              <button class="seg-btn" data-sec="3" onclick="setListenPause(3)">3 с</button>
+              <button class="seg-btn active" data-sec="4" onclick="setListenPause(4)">4 с</button>
+              <button class="seg-btn" data-sec="5" onclick="setListenPause(5)">5 с</button>
+              <button class="seg-btn" data-sec="6" onclick="setListenPause(6)">6 с</button>
+            </div>
+          </div>
+          <div class="listen-row">
+            <span class="listen-row-label">🐢 Швидкість голосу</span>
+            <div class="seg-group" role="group" aria-label="Швидкість голосу">
+              <button class="seg-btn active" id="listen-speed-slow" onclick="setListenSpeed(0.85)">Повільніше</button>
+              <button class="seg-btn" id="listen-speed-normal" onclick="setListenSpeed(1)">Звичайна</button>
+            </div>
+          </div>
+          <div class="listen-row">
+            <label class="listen-toggle" for="listen-loop">
+              <span>🔁 Повторювати по колу</span>
+              <input type="checkbox" id="listen-loop" checked onchange="setListenLoop(this.checked)">
+              <span class="listen-switch" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="listen-row">
+            <label class="listen-toggle" for="listen-hide">
+              <span>🙈 Ховати іспанську до відповіді</span>
+              <input type="checkbox" id="listen-hide" checked onchange="setListenHide(this.checked)">
+              <span class="listen-switch" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <p class="listen-note warn" id="listen-voice-note" hidden></p>
+        <p class="listen-note">Спершу звучить українська, потім є кілька секунд, щоб згадати переклад, далі звучить іспанська — і картка сама переходить до наступної. Можна слухати, поки п’єте каву, нічого не натискаючи. Іспанська звучить у формі Usted або Tú, яку обрано вгорі.</p>
+      </div>
+
+      <div id="listen-empty" class="empty-state" style="display:none;">
+        <p><strong>У цій категорії поки немає карток.</strong></p>
+        <p style="font-size:13px; margin-top:6px;">Оберіть іншу категорію або позначте картки кнопкою «↻ Повторити».</p>
+      </div>
+    </section>
+
     <!-- QUICK REPLIES TAB -->
     <section id="tab-replies" class="section">
       <input type="text" class="search-input" id="reply-search" placeholder="Пошук: понеділок, шия, депіляція, Bizum..." oninput="renderReplies()">
@@ -1093,6 +1384,7 @@
           <li><strong>Цілі речення + ES → UK:</strong> тренувати розуміння реальних повідомлень клієнтів із WhatsApp/Instagram.</li>
           <li><strong>UK → ES:</strong> вчитися самій будувати фрази іспанською, а потім звіряти з переворотом і озвучкою.</li>
           <li><strong>✍️ Письмо:</strong> бачите українське речення або слово й пишете переклад іспанською прямо в тренажері. Натисніть «Перевірити». Приймаються варіанти Usted і Tú, регістр літер, зайві пробіли й розділові знаки не враховуються. Якщо бракує лише наголосу, тренажер підкаже це окремо.</li>
+          <li><strong>🎧 Слухати:</strong> автоматичне прослуховування без рук. Спершу звучить українська, потім пауза, щоб подумати (2–6 секунд), далі іспанська у формі Usted або Tú, і картка сама переходить до наступної. Іспанський переклад з’являється на екрані разом з озвучкою. Можна обрати «Слова» чи «Цілі речення», категорію, «На повторення» або «Невивчені», перемішати картки й увімкнути повтор по колу.</li>
         </ul>
       </div>
       <div class="guide-card">
@@ -3544,6 +3836,7 @@
       renderReplies();
       renderCustomList();
       applyWriteFilter();
+      initListenMode();
     }
 
     function setMode(mode, skipToast = false) {
@@ -3555,6 +3848,7 @@
       renderReplies();
       const writeBadge = document.getElementById('write-mode-badge');
       if (writeBadge) writeBadge.textContent = mode === 'usted' ? 'Usted (Ви)' : 'Tú (ти)';
+      if (typeof renderListenView === 'function' && document.getElementById('listen-uk')) renderListenView();
       if (!skipToast) {
         showToast(mode === 'usted' ? 'Увімкнено форму Usted (Ви)' : 'Увімкнено форму Tú (ти)');
       }
@@ -3591,6 +3885,8 @@
       document.getElementById('tab-' + tab).classList.add('active');
       if (tab === 'add') renderCustomList();
       if (tab === 'write') refreshWriteDeck();
+      if (tab !== 'listen' && (listenState === 'playing' || listenState === 'paused')) stopListen();
+      if (tab === 'listen') refreshListenDeck();
     }
 
     function renderCardCategories() {
@@ -4218,6 +4514,632 @@
       updateWriteView();
     }
 
+
+
+    // ===== Listening mode (🎧 Слухати): UK → pause to think → ES → next card =====
+    const LISTEN_PAUSE_CHOICES = [2, 3, 4, 5, 6];
+    const LISTEN_GAP_MS = 1100; // short breath after Spanish before the next card
+
+    function listenReadSetting(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v === null ? fallback : v;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function listenSaveSetting(key, value) {
+      try { localStorage.setItem(key, String(value)); } catch (e) {}
+    }
+
+    let listenType = listenReadSetting('massage_listen_type', 'words') === 'sentences' ? 'sentences' : 'words';
+    let listenCat = 'Всі';
+    let listenShuffle = listenReadSetting('massage_listen_shuffle', '0') === '1';
+    let listenPauseSec = Number(listenReadSetting('massage_listen_pause', '4'));
+    if (!LISTEN_PAUSE_CHOICES.includes(listenPauseSec)) listenPauseSec = 4;
+    let listenRate = Number(listenReadSetting('massage_listen_rate', '0.85')) === 1 ? 1 : 0.85;
+    let listenLoop = listenReadSetting('massage_listen_loop', '1') !== '0';
+    let listenHide = listenReadSetting('massage_listen_hide', '1') !== '0';
+
+    let listenList = [];
+    let listenIndex = 0;
+    let listenState = 'idle';   // idle | playing | paused | finished
+    let listenPhase = 'idle';   // idle | uk | think | es | gap | finished
+    let listenRevealed = false;
+    let listenRunId = 0;        // increments on every cancel; stale callbacks check it
+    let listenTimers = new Set();
+    let listenThinkEndsAt = 0;
+    let listenThinkRemaining = 0;
+    let listenCurrentUtter = null;
+    let listenWakeLock = null;
+    let listenVoices = [];
+    let listenPrimed = false;
+
+    function listenSupported() {
+      return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+    }
+
+    function listenSetTimer(fn, ms) {
+      const id = setTimeout(() => {
+        listenTimers.delete(id);
+        fn();
+      }, ms);
+      listenTimers.add(id);
+      return id;
+    }
+
+    function listenClearTimer(id) {
+      if (id === undefined || id === null) return;
+      clearTimeout(id);
+      listenTimers.delete(id);
+    }
+
+    // Stops any speech and every pending timer of the listening mode.
+    function listenCancelAll() {
+      listenRunId += 1;
+      listenTimers.forEach(id => clearTimeout(id));
+      listenTimers.clear();
+      listenCurrentUtter = null;
+      if (listenSupported()) {
+        // Only cancel when something is actually queued: on iOS Safari a cancel() of an idle
+        // engine right before speak() can swallow the next utterance.
+        try {
+          const ss = window.speechSynthesis;
+          if (ss.speaking || ss.pending || ss.paused) ss.cancel();
+        } catch (e) {}
+      }
+    }
+
+    function listenLoadVoices() {
+      if (!listenSupported()) return;
+      try { listenVoices = window.speechSynthesis.getVoices() || []; } catch (e) { listenVoices = []; }
+      updateListenVoiceNote();
+    }
+
+    function listenNormLang(v) {
+      return String((v && v.lang) || '').toLowerCase().replace('_', '-');
+    }
+
+    function listenPickVoice(prefix, preferred) {
+      if (!listenVoices.length) listenLoadVoices();
+      const list = listenVoices.filter(v => listenNormLang(v).split('-')[0] === prefix);
+      if (!list.length) return null;
+      return list.find(v => listenNormLang(v) === preferred && v.localService)
+        || list.find(v => listenNormLang(v) === preferred)
+        || list.find(v => v.localService)
+        || list[0];
+    }
+
+    // Text for speech only: "a / b" is read as two variants with a short pause, quotes are skipped.
+    function listenSpeechText(text) {
+      return String(text || '')
+        .replace(/\s*\/\s*/g, ', ')
+        .replace(/[«»„“”"]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function listenGetDeck() {
+      const base = listenType === 'words' ? defaultWordCards : defaultSentenceCards;
+      const custom = customCards.filter(c => c && c.type === listenType);
+      return [...base, ...custom];
+    }
+
+    function listenGetEs(card) {
+      if (!card) return '';
+      if (currentMode === 'tu' && card.tu_word) return card.tu_word;
+      return card.word || '';
+    }
+
+    function listenShuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function listenFilteredDeck() {
+      const all = listenGetDeck();
+      if (listenCat === 'На повторення') return all.filter(c => repeatIds.includes(c.id));
+      if (listenCat === 'Невивчені') return all.filter(c => !learnedIds.includes(c.id));
+      if (listenCat !== 'Всі') return all.filter(c => c.cat === listenCat);
+      return [...all];
+    }
+
+    function renderListenCategories() {
+      const all = listenGetDeck();
+      const cats = ['Всі', 'На повторення', 'Невивчені', ...new Set(all.map(c => c.cat).filter(Boolean))];
+      const container = document.getElementById('listen-categories');
+      if (!container) return;
+      container.innerHTML = cats.map(cat => {
+        const isRepeat = cat === 'На повторення';
+        let label = cat;
+        if (isRepeat) label = `↻ На повторення (${all.filter(c => repeatIds.includes(c.id)).length})`;
+        if (cat === 'Невивчені') label = `Невивчені (${all.filter(c => !learnedIds.includes(c.id)).length})`;
+        const safe = String(cat).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `<button class="cat-pill ${isRepeat ? 'repeat-pill' : ''} ${cat === listenCat ? 'active' : ''}" onclick="filterListenCards('${safe}')">${escapeHtml(label)}</button>`;
+      }).join('');
+    }
+
+    // Rebuilds the list, keeping the current card when it is still in the list.
+    function buildListenList(keepCurrent) {
+      const currentId = keepCurrent && listenList[listenIndex] ? listenList[listenIndex].id : null;
+      const all = listenGetDeck();
+      const known = ['Всі', 'На повторення', 'Невивчені'];
+      if (!known.includes(listenCat) && !all.some(c => c.cat === listenCat)) listenCat = 'Всі';
+      let list = listenFilteredDeck();
+      if (listenShuffle) list = listenShuffleArray(list);
+      listenList = list;
+      const idx = currentId ? listenList.findIndex(c => c.id === currentId) : -1;
+      listenIndex = idx >= 0 ? idx : 0;
+    }
+
+    function refreshListenDeck() {
+      const wasActive = listenState === 'playing' || listenState === 'paused';
+      if (wasActive) stopListen();
+      buildListenList(true);
+      if (listenState === 'finished') listenState = 'idle';
+      listenPhase = 'idle';
+      listenRevealed = false;
+      renderListenCategories();
+      renderListenControls();
+      renderListenView();
+    }
+
+    function setListenType(type) {
+      listenType = type === 'sentences' ? 'sentences' : 'words';
+      listenSaveSetting('massage_listen_type', listenType);
+      listenCat = 'Всі';
+      stopListen();
+      buildListenList(false);
+      renderListenCategories();
+      renderListenControls();
+      renderListenView();
+    }
+
+    function filterListenCards(cat) {
+      listenCat = cat;
+      stopListen();
+      buildListenList(false);
+      renderListenCategories();
+      renderListenControls();
+      renderListenView();
+    }
+
+    function setListenShuffle(on) {
+      listenShuffle = !!on;
+      listenSaveSetting('massage_listen_shuffle', listenShuffle ? '1' : '0');
+      const wasPlaying = listenState === 'playing';
+      stopListen();
+      buildListenList(true);
+      renderListenControls();
+      renderListenView();
+      if (wasPlaying) listenStartFromGesture();
+    }
+
+    function setListenPause(sec) {
+      sec = Number(sec);
+      if (!LISTEN_PAUSE_CHOICES.includes(sec)) return;
+      listenPauseSec = sec;
+      listenSaveSetting('massage_listen_pause', sec);
+      renderListenControls();
+    }
+
+    function setListenSpeed(rate) {
+      listenRate = Number(rate) === 1 ? 1 : 0.85;
+      listenSaveSetting('massage_listen_rate', listenRate);
+      renderListenControls();
+    }
+
+    function setListenLoop(on) {
+      listenLoop = !!on;
+      listenSaveSetting('massage_listen_loop', listenLoop ? '1' : '0');
+      renderListenControls();
+    }
+
+    function setListenHide(on) {
+      listenHide = !!on;
+      listenSaveSetting('massage_listen_hide', listenHide ? '1' : '0');
+      renderListenControls();
+      renderListenView();
+    }
+
+    function renderListenControls() {
+      const byId = (id) => document.getElementById(id);
+      if (!byId('listen-play-btn')) return;
+      byId('listen-type-words').classList.toggle('active', listenType === 'words');
+      byId('listen-type-sentences').classList.toggle('active', listenType === 'sentences');
+      byId('listen-order-seq').classList.toggle('active', !listenShuffle);
+      byId('listen-order-shuffle').classList.toggle('active', listenShuffle);
+      document.querySelectorAll('#listen-pause-group .seg-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.sec) === listenPauseSec);
+      });
+      byId('listen-speed-slow').classList.toggle('active', listenRate !== 1);
+      byId('listen-speed-normal').classList.toggle('active', listenRate === 1);
+      byId('listen-loop').checked = listenLoop;
+      byId('listen-hide').checked = listenHide;
+
+      const playing = listenState === 'playing';
+      const playBtn = byId('listen-play-btn');
+      playBtn.textContent = listenState === 'paused' ? '▶ Продовжити' : '▶ Слухати';
+      playBtn.disabled = playing;
+      byId('listen-pause-btn').disabled = !playing;
+      byId('listen-stop-btn').disabled = listenState === 'idle';
+      const noCards = !listenList.length;
+      playBtn.disabled = noCards || playing;
+      byId('listen-prev-btn').disabled = noCards;
+      byId('listen-next-btn').disabled = noCards;
+    }
+
+    function renderListenStatus() {
+      const el = document.getElementById('listen-status');
+      if (!el) return;
+      let text = 'Натисніть «▶ Слухати»';
+      let cls = '';
+      if (listenState === 'paused') {
+        text = '⏸ Пауза';
+        cls = 'paused';
+      } else if (listenState === 'finished' || listenPhase === 'finished') {
+        text = '✓ Список завершено';
+      } else if (listenState === 'playing') {
+        if (listenPhase === 'uk') { text = '🇺🇦 Слухайте українською'; cls = 'uk'; }
+        else if (listenPhase === 'think') {
+          const left = Math.max(1, Math.ceil((listenThinkEndsAt - Date.now()) / 1000));
+          text = `🤔 Подумайте… ${left}`;
+          cls = 'think';
+        }
+        else if (listenPhase === 'es') { text = '🇪🇸 Іспанською'; cls = 'es'; }
+        else if (listenPhase === 'gap') { text = '🇪🇸 Іспанською'; cls = 'es'; }
+      }
+      el.textContent = text;
+      el.className = 'listen-status' + (cls ? ' ' + cls : '');
+    }
+
+    function renderListenView() {
+      const area = document.getElementById('listen-area');
+      const empty = document.getElementById('listen-empty');
+      if (!area) return;
+      const modeLabel = currentMode === 'usted' ? 'Usted (Ви)' : 'Tú (ти)';
+      document.getElementById('listen-mode-label').textContent = modeLabel;
+
+      if (!listenList.length) {
+        area.style.display = 'none';
+        empty.style.display = 'block';
+        document.getElementById('listen-counter').textContent = 'Картка 0 з 0';
+        document.getElementById('listen-progress-fill').style.width = '0%';
+        return;
+      }
+      area.style.display = 'block';
+      empty.style.display = 'none';
+      if (listenIndex >= listenList.length || listenIndex < 0) listenIndex = 0;
+
+      const card = listenList[listenIndex];
+      document.getElementById('listen-counter').textContent = `Картка ${listenIndex + 1} з ${listenList.length}`;
+      document.getElementById('listen-progress-fill').style.width = `${((listenIndex + 1) / listenList.length) * 100}%`;
+      document.getElementById('listen-cat-badge').textContent = card.cat || '';
+      document.getElementById('listen-mode-badge').textContent = modeLabel;
+      document.getElementById('listen-uk').textContent = card.uk || '';
+
+      const esEl = document.getElementById('listen-es');
+      const showEs = listenRevealed || !listenHide;
+      if (showEs) {
+        const wasHidden = esEl.classList.contains('hidden-es');
+        esEl.textContent = listenGetEs(card);
+        esEl.classList.remove('hidden-es');
+        if (wasHidden && listenRevealed) {
+          esEl.classList.remove('revealed');
+          void esEl.offsetWidth;
+          esEl.classList.add('revealed');
+        }
+      } else {
+        esEl.textContent = '? ? ?';
+        esEl.classList.add('hidden-es');
+        esEl.classList.remove('revealed');
+      }
+      renderListenStatus();
+    }
+
+    function updateListenVoiceNote() {
+      const el = document.getElementById('listen-voice-note');
+      if (!el) return;
+      if (!listenSupported()) {
+        el.hidden = false;
+        el.textContent = 'Цей браузер не підтримує озвучування тексту. Відкрийте тренажер у Safari (iPhone) або Chrome (Android).';
+        return;
+      }
+      if (!listenVoices.length) { el.hidden = true; return; }
+      const hasUk = listenVoices.some(v => listenNormLang(v).split('-')[0] === 'uk');
+      const hasEs = listenVoices.some(v => listenNormLang(v).split('-')[0] === 'es');
+      if (hasUk && hasEs) { el.hidden = true; return; }
+      const missing = [!hasUk ? 'українського' : '', !hasEs ? 'іспанського' : ''].filter(Boolean).join(' та ');
+      el.hidden = false;
+      el.textContent = `На цьому пристрої не знайдено ${missing} голосу, тому озвучка може звучати іншою мовою або не звучати. iPhone: «Параметри» → «Доступність» → «Промовляння вмісту» → «Голоси». Android: «Налаштування» → «Синтез мовлення» → завантажити голос.`;
+    }
+
+    async function listenRequestWakeLock() {
+      try {
+        if (!('wakeLock' in navigator) || listenWakeLock) return;
+        const lock = await navigator.wakeLock.request('screen');
+        if (listenState !== 'playing') {
+          try { lock.release(); } catch (e) {}
+          return;
+        }
+        listenWakeLock = lock;
+        lock.addEventListener('release', () => { if (listenWakeLock === lock) listenWakeLock = null; });
+      } catch (e) {
+        listenWakeLock = null;
+      }
+    }
+
+    function listenReleaseWakeLock() {
+      const lock = listenWakeLock;
+      listenWakeLock = null;
+      if (lock) { try { lock.release(); } catch (e) {} }
+    }
+
+    // Speaks text and calls onDone once (on end, on error, or by a fallback timer if the
+    // browser never fires "end", which happens on some mobile browsers).
+    function listenSpeak(text, langPrefix, runId, onDone) {
+      let finished = false;
+      let fallbackId = null;
+      let startGuardId = null;
+      let started = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        listenClearTimer(fallbackId);
+        listenClearTimer(startGuardId);
+        if (runId !== listenRunId || listenState !== 'playing') return;
+        listenCurrentUtter = null;
+        onDone();
+      };
+      const spoken = listenSpeechText(text);
+      const fallbackMs = Math.min(30000, 2500 + (spoken.length * 170) / listenRate);
+      fallbackId = listenSetTimer(done, fallbackMs);
+
+      if (!listenSupported() || !spoken) {
+        listenClearTimer(fallbackId);
+        fallbackId = listenSetTimer(done, 800);
+        return;
+      }
+
+      const utter = new SpeechSynthesisUtterance(spoken);
+      utter.lang = langPrefix === 'uk' ? 'uk-UA' : 'es-ES';
+      const voice = listenPickVoice(langPrefix, langPrefix === 'uk' ? 'uk-ua' : 'es-es');
+      if (voice) {
+        try { utter.voice = voice; } catch (e) {} // some browsers reject a voice object; lang still applies
+      }
+      utter.rate = listenRate;
+      utter.onstart = () => { started = true; };
+      utter.onend = done;
+      utter.onerror = (ev) => {
+        const err = ev && ev.error;
+        if (err === 'interrupted' || err === 'canceled') {
+          // Cancelled by us (runId changed) — ignore. Otherwise let the fallback move on.
+          return;
+        }
+        done();
+      };
+      listenCurrentUtter = utter; // keep a reference so the utterance is not garbage-collected mid-speech
+      try {
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        done();
+        return;
+      }
+      // If the engine silently dropped the utterance, don't wait for the long fallback.
+      startGuardId = listenSetTimer(() => {
+        if (started || finished || runId !== listenRunId) return;
+        let busy = false;
+        try { busy = window.speechSynthesis.speaking || window.speechSynthesis.pending; } catch (e) {}
+        if (!busy) done();
+      }, 3500);
+    }
+
+    // Chrome/Android sometimes pauses speech synthesis by itself; nudge it while playing.
+    function listenStartWatchdog(runId) {
+      const tick = () => {
+        if (runId !== listenRunId || listenState !== 'playing') return;
+        try {
+          const ss = window.speechSynthesis;
+          if (ss && ss.speaking && ss.paused) ss.resume();
+        } catch (e) {}
+        listenSetTimer(tick, 5000);
+      };
+      listenSetTimer(tick, 5000);
+    }
+
+    function listenBeginCard() {
+      const runId = listenRunId;
+      const card = listenList[listenIndex];
+      if (!card) return;
+      listenPhase = 'uk';
+      listenRevealed = false;
+      renderListenView();
+      listenSpeak(card.uk, 'uk', runId, () => listenBeginThink(listenPauseSec * 1000));
+    }
+
+    function listenBeginThink(ms) {
+      const runId = listenRunId;
+      listenPhase = 'think';
+      listenThinkEndsAt = Date.now() + ms;
+      listenThinkRemaining = ms;
+      renderListenView();
+      const tick = () => {
+        if (runId !== listenRunId || listenState !== 'playing') return;
+        listenThinkRemaining = Math.max(0, listenThinkEndsAt - Date.now());
+        if (listenThinkRemaining <= 0) {
+          listenBeginSpanish();
+          return;
+        }
+        renderListenStatus();
+        listenSetTimer(tick, Math.min(250, listenThinkRemaining));
+      };
+      listenSetTimer(tick, Math.min(250, ms));
+    }
+
+    function listenBeginSpanish() {
+      const runId = listenRunId;
+      const card = listenList[listenIndex];
+      if (!card) return;
+      listenPhase = 'es';
+      listenRevealed = true;
+      renderListenView();
+      listenSpeak(listenGetEs(card), 'es', runId, () => listenBeginGap());
+    }
+
+    function listenBeginGap() {
+      const runId = listenRunId;
+      listenPhase = 'gap';
+      renderListenStatus();
+      listenSetTimer(() => {
+        if (runId !== listenRunId || listenState !== 'playing') return;
+        listenAdvanceAuto();
+      }, LISTEN_GAP_MS);
+    }
+
+    function listenAdvanceAuto() {
+      if (listenIndex >= listenList.length - 1) {
+        if (!listenLoop) {
+          listenCancelAll(); // stop the watchdog timer too
+          listenState = 'finished';
+          listenPhase = 'finished';
+          listenRevealed = true;
+          listenReleaseWakeLock();
+          renderListenControls();
+          renderListenView();
+          return;
+        }
+        if (listenShuffle && listenList.length > 1) {
+          const lastId = listenList[listenIndex].id;
+          let reshuffled = listenShuffleArray(listenList);
+          if (reshuffled[0].id === lastId) reshuffled.push(reshuffled.shift());
+          listenList = reshuffled;
+        }
+        listenIndex = 0;
+      } else {
+        listenIndex += 1;
+      }
+      listenBeginCard();
+    }
+
+    // Must be called synchronously from a click handler so iOS Safari unlocks speech.
+    function listenStartFromGesture(resumePhase) {
+      if (!listenList.length) return;
+      listenCancelAll();
+      const runId = listenRunId;
+      listenState = 'playing';
+      listenRequestWakeLock();
+      listenLoadVoices();
+
+      if (listenSupported() && !listenPrimed) {
+        // Silent utterance inside the gesture unlocks audio on iOS.
+        try {
+          const primer = new SpeechSynthesisUtterance(' ');
+          primer.volume = 0;
+          window.speechSynthesis.speak(primer);
+        } catch (e) {}
+        listenPrimed = true;
+      }
+      listenStartWatchdog(runId);
+      renderListenControls();
+
+      if (resumePhase === 'think') {
+        listenBeginThink(Math.max(800, listenThinkRemaining || listenPauseSec * 1000));
+      } else if (resumePhase === 'es') {
+        listenBeginSpanish();
+      } else if (resumePhase === 'gap') {
+        listenBeginGap();
+      } else {
+        if (listenIndex >= listenList.length) listenIndex = 0;
+        listenBeginCard();
+      }
+    }
+
+    function playListen() {
+      if (!listenList.length) return;
+      if (listenState === 'playing') return;
+      if (!listenSupported()) {
+        updateListenVoiceNote();
+        showToast('Озвучка не підтримується в цьому браузері');
+      }
+      if (listenState === 'paused') {
+        const phase = listenPhase;
+        listenStartFromGesture(phase === 'uk' || phase === 'think' || phase === 'es' || phase === 'gap' ? phase : null);
+        return;
+      }
+      if (listenState === 'finished') listenIndex = 0;
+      listenStartFromGesture(null);
+    }
+
+    function pauseListen() {
+      if (listenState !== 'playing') return;
+      if (listenPhase === 'think') {
+        listenThinkRemaining = Math.max(0, listenThinkEndsAt - Date.now());
+      }
+      listenCancelAll();
+      listenState = 'paused';
+      listenReleaseWakeLock();
+      renderListenControls();
+      renderListenView();
+    }
+
+    function stopListen() {
+      listenCancelAll();
+      listenState = 'idle';
+      listenPhase = 'idle';
+      listenRevealed = false;
+      listenThinkRemaining = 0;
+      listenReleaseWakeLock();
+      renderListenControls();
+      renderListenView();
+    }
+
+    function listenStep(delta) {
+      if (!listenList.length) return;
+      const wasPlaying = listenState === 'playing';
+      listenCancelAll();
+      if (listenState === 'finished') listenState = 'idle';
+      listenIndex = (listenIndex + delta + listenList.length) % listenList.length;
+      listenPhase = wasPlaying ? 'uk' : 'idle';
+      listenRevealed = false;
+      if (wasPlaying) {
+        listenStartFromGesture(null);
+      } else {
+        if (listenState === 'paused') listenState = 'idle';
+        renderListenControls();
+        renderListenView();
+      }
+    }
+
+    function nextListenCard() { listenStep(1); }
+    function prevListenCard() { listenStep(-1); }
+
+    function initListenMode() {
+      listenLoadVoices();
+      if (listenSupported()) {
+        try {
+          if (typeof window.speechSynthesis.addEventListener === 'function') {
+            window.speechSynthesis.addEventListener('voiceschanged', listenLoadVoices);
+          } else {
+            window.speechSynthesis.onvoiceschanged = listenLoadVoices;
+          }
+        } catch (e) {}
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && listenState === 'playing') listenRequestWakeLock();
+      });
+      window.addEventListener('pagehide', () => {
+        if (listenState === 'playing') pauseListen();
+      });
+      buildListenList(false);
+      renderListenCategories();
+      renderListenControls();
+      renderListenView();
+      updateListenVoiceNote();
+    }
 
     init();
   </script>

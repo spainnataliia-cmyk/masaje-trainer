@@ -5766,6 +5766,8 @@
           issueType: (m.rule && m.rule.issueType) || '',
           kind: diaryMatchKind(m),
           silent: diaryIsSilentMatch(text, m),
+          localPriority: !!m.localPriority,
+          hintSuggestion: m.hintSuggestion,
           unknown: !m.localExplanation && diaryExplainMatch(m).startsWith('Можлива помилка. Подивіться'),
           explanation: m.localExplanation || diaryExplainMatch(m).replace('Можлива помилка. Подивіться пояснення від LanguageTool нижче та запропонований варіант.', 'Можлива граматична помилка. Порівняйте написане слово із запропонованим варіантом.'),
           translatedMessage: '',
@@ -5995,7 +5997,8 @@
         if (idx > 0) m.replacements = [m.replacements[idx]].concat(m.replacements.filter((_, i) => i !== idx));
       });
       // Grammar takes priority when two matches overlap.
-      const ordered = matches.slice().sort((a, b) => Number(a.silent) - Number(b.silent) || a.offset - b.offset);
+      const priority = m => m.silent ? 2 : (m.localPriority ? 0 : 1);
+      const ordered = matches.slice().sort((a, b) => priority(a) - priority(b) || a.offset - b.offset);
       ordered.forEach(m => {
         if (!m.replacements.length) {
           if (!m.silent) accepted.push(m);
@@ -6026,12 +6029,576 @@
       return accepted.slice().reverse();
     }
 
+    // Deterministic rules for common mistakes in short, casual diary entries.
+    const DIARY_AUX_PERSON = { he: 0, has: 1, ha: 2, hemos: 3, 'habéis': 4, han: 5 };
+    const DIARY_AUX_FORMS = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
+    let diaryExtraLex = null;
+    function diaryLexical() {
+      if (diaryExtraLex) return diaryExtraLex;
+      const vi = diaryBuildVerbIndex();
+      const extra = ('buscar descansar comprar encontrar olvidar intentar probar cerrar comenzar contar mostrar pensar perder preferir entender responder escuchar entrar dejar llevar quedar quedar ' +
+        'lavar levantarse acostarse sentarse bañarse ducharse divertirse vestirse despertarse bailar cantar dibujar pintar jugar montar conducir volar aparcar ' +
+        'alquilar reservar invitar cenar almorzar merendar beber probar cortar freír hornear servir mantener obtener recibir descubrir abrir cubrir romper morir ' +
+        'devolver describir resolver elegir recoger coger seguir conseguir dormir pedir sentir repetir servir caer creer construir distribuir traer oír leer ' +
+        'saber conocer ofrecer agradecer parecer nacer crecer desaparecer aparecer sudar sonreír reír llorar gritar mirar observar notar imaginar recordar ' +
+        'ganar gastar ahorrar costar enviar mandar recibir firmar imprimir apagar encender arreglar reparar ordenar tirar regalar prestar devolver ' +
+        'correr saltar nadar caminar pasear subir bajar salir entrar terminar finalizar continuar empezar parar dejar disfrutar relajar descansar').split(/\s+/);
+      const irregular = {
+        encontrar: null, cerrar: null, descubrir: 'descubierto', abrir: 'abierto', cubrir: 'cubierto', romper: 'roto', morir: 'muerto',
+        devolver: 'devuelto', describir: 'descrito', resolver: 'resuelto', freír: 'frito', elegir: 'elegido', leer: 'leído', creer: 'creído',
+        caer: 'caído', oír: 'oído', traer: 'traído', construir: 'construido', distribuir: 'distribuido', 'sonreír': 'sonreído', reír: 'reído'
+      };
+      const verbs = new Set([...Object.keys(DIARY_IRREGULAR), ...DIARY_REGULAR, ...extra.filter(Boolean)]);
+      const inf = {}, part = {}, finite = {};
+      const addFinite = (f, v) => {
+        if (!f) return;
+        const k = f.toLowerCase();
+        if (!finite[k]) finite[k] = [];
+        if (!finite[k].includes(v)) finite[k].push(v);
+      };
+      const participles = {};
+      verbs.forEach(v => {
+        const base = v.endsWith('se') && v.length > 4 ? v.slice(0, -2) : v;
+        let p = irregular[v] || irregular[base] || diaryRegularForms(v).participio;
+        // Keep the main dictionary as the authority.
+        const known = Object.keys(vi.participles).find(x => vi.participles[x] === v);
+        if (known) p = known;
+        participles[v] = p;
+        if (!part[p] || !v.endsWith('se')) part[p] = part[p] || v;
+        inf[v] = v;
+        if (!inf[base]) inf[base] = base;
+        const fr = diaryRegularForms(v);
+        ['presente', 'indefinido', 'imperfecto', 'futuro', 'condicional'].forEach(t => (fr[t] || []).forEach(f => addFinite(f, base)));
+      });
+      // Prefer the existing index for known participles.
+      Object.keys(vi.participles).forEach(p => { part[p] = vi.participles[p]; });
+      // Stem-changing and spelling forms commonly used by learners.
+      const irregularFinite = {
+        buscar: 'busqué', encontrar: 'encuentro encuentras encuentra encuentran', empezar: 'empecé',
+        comenzar: 'comienzo comienzas comienza comienzan comencé', cerrar: 'cierro cierras cierra cierran',
+        pensar: 'pienso piensas piensa piensan', contar: 'cuento cuentas cuenta cuentan', mostrar: 'muestro muestras muestra muestran',
+        probar: 'pruebo pruebas prueba prueban', perder: 'pierdo pierdes pierde pierden', preferir: 'prefiero prefieres prefiere prefieren prefirió prefirieron',
+        entender: 'entiendo entiendes entiende entienden', almorzar: 'almuerzo almuerzas almuerza almuerzan almorcé',
+        cerrar2: '', sentar: 'siento sientas sienta sientan', elegir: 'elijo eliges elige eligen elegí eligió eligieron',
+        conseguir: 'consigo consigues consigue consiguen consiguió', recoger: 'recojo', coger: 'cojo',
+        caer: 'caigo caes cae caen cayó cayeron', creer: 'creyó creyeron', construir: 'construyo construye construyen construyó',
+        repetir: 'repito repite repiten repitió', servir: 'sirvo sirve sirven sirvió', conducir: 'conduzco conduce conducen condujo'
+      };
+      Object.keys(irregularFinite).forEach(v => {
+        if (participles[v]) irregularFinite[v].split(/\s+/).filter(Boolean).forEach(f => addFinite(f, v));
+      });
+      diaryExtraLex = { inf, part, finite, participles };
+      return diaryExtraLex;
+    }
+
+    function diaryIsParticiple(w) {
+      if (!w) return false;
+      const lx = diaryLexical();
+      if (lx.part[w]) return true;
+      return /^[a-záéíóúüñ]{2,}(?:ado|ido|ído)$/.test(w) && !/^(lado|todo|miedo|dedo|nido|ruido)$/.test(w);
+    }
+
+    function diaryPartVerb(p) {
+      const lx = diaryLexical();
+      if (lx.part[p]) return lx.part[p];
+      if (/ado$/.test(p)) return p.slice(0, -3) + 'ar';
+      if (/(?:ido|ído)$/.test(p)) return p.slice(0, -3) + 'er';
+      return p;
+    }
+
+    function diaryFiniteParticiple(w, following) {
+      const lx = diaryLexical();
+      const vs = (lx.finite[w] || []).filter(v => v !== 'haber' || false);
+      if (!vs.length) {
+        if ((lx.finite[w] || []).includes('haber')) return 'habido';
+        return null;
+      }
+      let list = vs;
+      if (list.includes('ser') && list.includes('ir')) {
+        const isIr = /^(a|al|centro|casa|trabajo|playa|gimnasio|parque|supermercado|cafetería|mercado|allí|ahí|aquí|hacia)$/.test(following || '');
+        list = [isIr ? 'ir' : 'ser'];
+      }
+      const ps = [...new Set(list.map(v => lx.participles[v] || diaryRegularForms(v).participio))];
+      return ps.length === 1 ? ps[0] : null;
+    }
+
+    function diaryWordToParticiple(w, following) {
+      if (!w) return null;
+      const lx = diaryLexical();
+      if (diaryIsParticiple(w)) return w;
+      if (lx.inf[w]) {
+        const v = lx.inf[w];
+        const base = v.endsWith('se') && v.length > 4 ? v.slice(0, -2) : v;
+        return lx.participles[v] || lx.participles[base] || diaryRegularForms(base).participio;
+      }
+      if (/^(no|nada|como|para|cada|todo|bien|mal|ya|aquí|allí|ahí|de|a|que|y|o)$/.test(w) && w !== 'como') return null;
+      return diaryFiniteParticiple(w, following);
+    }
+
+    function diaryIndefFromPart(p, person) {
+      let v = diaryPartVerb(p);
+      if (v.endsWith('se') && v.length > 4) v = v.slice(0, -2);
+      const f = diaryRegularForms(v).indefinido;
+      let out = f && f[person];
+      if (!out) return '';
+      if (person === 0) {
+        const stem = v.slice(0, -2);
+        if (out === stem + 'é') {
+          if (v.endsWith('car')) out = stem.slice(0, -1) + 'qué';
+          else if (v.endsWith('gar')) out = stem + 'ué';
+          else if (v.endsWith('zar')) out = stem.slice(0, -1) + 'cé';
+        }
+      }
+      if (person === 2 || person === 5) {
+        const third = { leer: ['leyó', 'leyeron'], creer: ['creyó', 'creyeron'], preferir: ['prefirió', 'prefirieron'], pedir: ['pidió', 'pidieron'] };
+        if (third[v]) out = third[v][person === 2 ? 0 : 1];
+      }
+      return out;
+    }
+
+    function diaryContextMarkers(text) {
+      const re = /(?<![a-záéíóúüñ])(?:pasado mañana|(?:la semana|el mes|el año|el lunes|el martes|el miércoles|el jueves|el viernes|el sábado|el domingo|el fin de semana) (?:pasad[oa]|que viene)|(?:la próxima|el próximo) (?:semana|mes|año|lunes|martes|miércoles|jueves|viernes)|ayer|anteayer|anoche|hoy|esta mañana|esta tarde|esta noche|esta semana|este mes|por la mañana|por la tarde|por la noche|de la mañana|en la mañana|la mañana|las mañanas|mañana|hace (?:un|una|dos|tres|cuatro|cinco|unos|unas|varios|varias) (?:día|días|semana|semanas|mes|meses|año|años|hora|horas)|próximamente)(?![a-záéíóúüñ])/gi;
+      return [...text.matchAll(re)].map(m => {
+        const s = m[0].toLowerCase();
+        let type = '';
+        if (/^(ayer|anteayer|anoche)$/.test(s) || /pasad[oa]$/.test(s) && s !== 'pasado mañana' || /^hace /.test(s)) type = 'closed';
+        else if (/^hoy$|^(esta|este) /.test(s)) type = 'today';
+        else if (/mañana/.test(s) && s !== 'mañana') type = 'period';
+        else if (/^(por la|de la|en la)/.test(s)) type = 'period';
+        else type = 'future';
+        return { type, text: s, start: m.index, end: m.index + m[0].length };
+      });
+    }
+
+    function diaryContextAt(text, sentStart, sentEnd, pos) {
+      const sent = text.slice(sentStart, sentEnd);
+      const markers = diaryContextMarkers(sent).map(m => Object.assign({}, m, { start: m.start + sentStart, end: m.end + sentStart }));
+      const before = markers.filter(m => m.start <= pos);
+      const local = before.length ? before[before.length - 1] : markers[0];
+      const previous = diaryContextMarkers(text.slice(0, sentStart)).filter(m => m.type !== 'period');
+      const prev = previous.length ? previous[previous.length - 1].type : '';
+      if (local && local.type !== 'period') return local.type;
+      if (local && local.type === 'period') {
+        const explicit = markers.find(m => m.type !== 'period');
+        if (explicit) return explicit.type;
+        if (prev) return prev;
+        const all = diaryContextMarkers(text).filter(m => m.type !== 'period');
+        if (all.length && all.every(m => m.type === all[0].type)) return all[0].type;
+        return 'period';
+      }
+      return prev;
+    }
+
+    function diaryExtraRules(text) {
+      const result = [];
+      const hints = [];
+      const lx = diaryLexical();
+      const vi = diaryBuildVerbIndex();
+      const set = s => new Set(s.split(/\s+/).filter(Boolean));
+      const overlap = (a, b) => a.offset < b.offset + b.length && b.offset < a.offset + a.length;
+      const push = (start, end, value, id, explanation, confident = true, category = 'GRAMMAR') => {
+        const original = text.slice(start, end);
+        if (value === original) return false;
+        let v = value;
+        if (original.charAt(0) && original.charAt(0) !== original.charAt(0).toLowerCase() && v.charAt(0) === v.charAt(0).toLowerCase()) v = v.charAt(0).toUpperCase() + v.slice(1);
+        const m = {
+          offset: start, length: end - start, message: '',
+          replacements: confident ? [{ value: v }] : [],
+          rule: { id, issueType: 'grammar', category: { id: category, name: category } },
+          localExplanation: explanation + (confident ? '' : ' У тексті «Правильно так» це місце залишено як є — це лише підказка.'),
+          localPriority: confident
+        };
+        if (!confident) {
+          m.hintSuggestion = v;
+          hints.push(m);
+          return true;
+        }
+        if (result.some(r => overlap(r, m))) return false;
+        result.push(m);
+        return true;
+      };
+      const determiners = set('el la los las un una unos unas mi mis tu tus su sus nuestro nuestra nuestros nuestras del lo este esta estos estas ese esa esos esas aquel aquella mucho mucha muchos muchas poco poca cada algún alguna otro otra');
+      const destinations = {
+        centro: 'al centro', casa: 'a casa', trabajo: 'al trabajo', playa: 'a la playa', gimnasio: 'al gimnasio',
+        parque: 'al parque', supermercado: 'al supermercado', 'cafetería': 'a la cafetería', mercado: 'al mercado',
+        tienda: 'a la tienda', hospital: 'al hospital', 'médico': 'al médico', ciudad: 'a la ciudad', piscina: 'a la piscina',
+        farmacia: 'a la farmacia', 'estación': 'a la estación', oficina: 'a la oficina', restaurante: 'al restaurante',
+        escuela: 'a la escuela', universidad: 'a la universidad', museo: 'al museo', cine: 'al cine'
+      };
+      const movement = new Set();
+      ['ir', 'venir', 'llegar', 'volver'].forEach(v => {
+        const f = diaryRegularForms(v);
+        ['presente', 'indefinido', 'imperfecto', 'futuro', 'condicional'].forEach(t => (f[t] || []).forEach(x => movement.add(x.toLowerCase())));
+        [f.participio, f.gerundio, v].forEach(x => movement.add(x));
+      });
+      ['llegué', 'llegado', 'ven', 'vuelve'].forEach(x => movement.add(x));
+
+      const objectVerbs = {};
+      ['buscar', 'tener', 'ver', 'encontrar', 'comprar'].forEach(v => {
+        const f = diaryRegularForms(v);
+        ['presente', 'indefinido', 'imperfecto', 'futuro', 'condicional'].forEach(t => (f[t] || []).forEach(x => { objectVerbs[x.toLowerCase()] = v; }));
+        [f.participio, f.gerundio, v].forEach(x => { objectVerbs[x] = v; });
+      });
+      ['busco', 'buscas', 'busca', 'buscamos', 'buscáis', 'buscan', 'busqué', 'buscaste', 'buscó', 'buscasteis', 'buscaron', 'buscaba', 'buscabas', 'buscaban', 'buscaré', 'buscado', 'buscando', 'buscar'].forEach(x => objectVerbs[x] = 'buscar');
+      ['encuentro', 'encuentras', 'encuentra', 'encontramos', 'encuentran', 'encontré', 'encontró', 'encontrado', 'encontrar'].forEach(x => objectVerbs[x] = 'encontrar');
+      const countF = set('cafetería mesa tienda playa llave toalla chaqueta camisa camiseta falda habitación amiga clienta película peluquería farmacia biblioteca piscina botella taza cuchara servilleta manta almohada silla mochila cartera bicicleta flor manzana pizza ensalada entrada mascarilla crema pelota lámpara nevera lavadora tarjeta reserva calle ciudad hermana hija vecina compañera');
+      const countM = set('cliente libro coche perro gato restaurante hotel apartamento piso móvil teléfono bolso regalo parque gimnasio médico amigo hijo hermano problema taxi billete reloj paraguas armario sofá sillón vestido anillo plato vaso ordenador supermercado mercado centro hermano vecino compañero cuento');
+      const people = set('amiga clienta hermana hija vecina compañera cliente médico amigo hijo hermano vecino compañero');
+
+      const fem = set('casa semana mañana tarde noche espalda pierna mano cena comida amiga madre hija clienta familia habitación ciudad cabeza música película cafetería leche tienda playa calle agua ensalada sopa pizza fruta carne bebida infusión cerveza tarta tortilla toalla camisa fiesta manzana mesa silla película película crema comida comida');
+      const masc = set('trabajo masaje cliente amigo padre hijo gabinete momento año mes libro café desayuno cuerpo brazo día té pan zumo almuerzo centro gimnasio parque supermercado mercado restaurante hotel vino arroz pollo pescado queso chocolate helado pastel aceite jabón coche tren autobús cine museo piso apartamento tiempo servicio precio regalo vestido plato problema pastel');
+      const stems = 'ric|delicios|fresc|car|barat|sal|sabros|amarg|acíd|dur|bland|bonit|cansad|content|tranquil|larg|cort|limpi|suci|pequeñ|nuev|viej|frí|pesad|liger|cómod|incómod|ocupad|agotad|vací|llen|abiert|cerrad|buen|mal|fe|oscur|sec|mojad|tibi|estresh';
+      // Only validated adjective stems below.
+      const adjStems = 'rico|delicioso|fresco|caro|barato|salado|sabroso|amargo|ácido|duro|blando|bonito|cansado|contento|tranquilo|largo|corto|limpio|sucio|pequeño|nuevo|viejo|frío|pesado|ligero|cómodo|incómodo|ocupado|agotado|vacío|lleno|abierto|cerrado|bueno|malo|feo|oscuro|seco|mojado|tibio|estrecho|ancho|alto|bajo'.split('|').map(x => x.slice(0, -1));
+      const adjective = new RegExp('^(?:' + adjStems.join('|') + ')[oa]$');
+      const personAdj = /^(cansad|content|tranquil|ocupad|agotad)[oa]$/;
+      const complements = set('leche azúcar hielo limón nata queso mantequilla canela miel agua té café arroz pollo verduras fruta chocolate tomate');
+
+      for (const sm of text.matchAll(/[^.!?…\n]+[.!?…]*/g)) {
+        const sentence = sm[0];
+        const base = sm.index;
+        const ts = [...sentence.matchAll(/[a-záéíóúüñ]+/gi)].map(m => ({ raw: m[0], w: m[0].toLowerCase(), start: base + m.index, end: base + m.index + m[0].length }));
+        const W = i => i >= 0 && i < ts.length ? ts[i].w : '';
+        const join = (a, b) => a >= 0 && b < ts.length && a < b && /^[ \t]+$/.test(text.slice(ts[a].end, ts[b].start));
+        const chain = (a, b) => {
+          if (a < 0 || b >= ts.length) return false;
+          for (let k = a; k < b; k++) if (!join(k, k + 1)) return false;
+          return true;
+        };
+        const proper = i => i >= 0 && i < ts.length && ts[i].raw.charAt(0) !== ts[i].raw.charAt(0).toLowerCase() && !(i === 0 || /[¿¡]/.test(text.slice(base, ts[i].start)) && i === 0);
+        const context = i => diaryContextAt(text, base, base + sentence.length, ts[i].start);
+        const pastForm = (p, person, ctx) => {
+          if (ctx === 'closed') return diaryIndefFromPart(p, person);
+          return DIARY_AUX_FORMS[person] + ' ' + p;
+        };
+        const tenseName = ctx => ctx === 'closed'
+          ? ' Для завершеного минулого (ayer, anoche…) тут потрібен pretérito indefinido.'
+          : ' Для дії сьогодні в Іспанії використовують perfecto compuesto: he/has/ha + дієприкметник.';
+
+        for (let i = 0; i < ts.length; i++) {
+          const w = W(i), n1 = W(i + 1), n2 = W(i + 2), n3 = W(i + 3);
+          const prev = i > 0 && join(i - 1, i) ? W(i - 1) : '';
+
+          // 1a. ir a + haber + participio
+          if (DIARY_IR_FORMS[w] !== undefined && chain(i, i + 2) && n1 === 'a') {
+            const person = DIARY_IR_FORMS[w];
+            if (n2 === 'haber' && chain(i, i + 3) && diaryWordToParticiple(n3, W(i + 4)) && !proper(i + 3)) {
+              const p = diaryWordToParticiple(n3, W(i + 4));
+              const ctx = context(i);
+              const knownPast = ctx === 'closed' || ctx === 'today' || ctx === 'period';
+              const future = ctx === 'future' || /(?<![a-záéíóúüñ])cuando(?![a-záéíóúüñ])/i.test(sentence) && !knownPast;
+              const value = pastForm(p, person, ctx);
+              const expl = 'Тут змішано майбутній час «' + w + ' a + інфінітив» і минулий час «haber + дієприкметник».' +
+                (knownPast ? tenseName(ctx) + ' Правильно: «' + value + '».' :
+                  future ? ' Це поєднання краще перевірити: для майбутньої дії зазвичай кажуть «' + w + ' a» + інфінітив.' :
+                    ' Якщо дія вже відбулася сьогодні, скажіть «' + DIARY_AUX_FORMS[person] + ' ' + p + '»; якщо вчора — «' + diaryIndefFromPart(p, person) + '».');
+              push(ts[i].start, ts[i + 3].end, value, 'LOCAL_MIXED_TENSE', expl, knownPast && !future, 'VERBS');
+              i += 2;
+              continue;
+            }
+            // ir a + conjugated haber
+            if (DIARY_AUX_PERSON[n2] !== undefined) {
+              let endIdx = i + 2;
+              let p = null;
+              if (chain(i, i + 3) && !proper(i + 3)) p = diaryWordToParticiple(n3, W(i + 4));
+              if (p) endIdx = i + 3;
+              const ctx = context(i);
+              const who = DIARY_AUX_PERSON[n2];
+              let value = '', confident = false;
+              if (p) {
+                value = pastForm(p, who, ctx);
+                confident = who === person && (ctx === 'closed' || ctx === 'today' || ctx === 'period');
+                if (who === person && !ctx) value = DIARY_AUX_FORMS[who] + ' ' + p;
+              }
+              const expl = 'Після «' + w + ' a» має бути інфінітив, а «' + n2 + '» — відмінювана форма. Не можна поєднувати майбутнє «ir a» з «' + n2 + '».' +
+                (p ? ' Якщо дія вже відбулася, використайте минулий час: «' + value + '».' : ' Для минулого часу скажіть «' + DIARY_AUX_FORMS[person] + '» + дієприкметник.');
+              push(ts[i].start, ts[endIdx].end, value || DIARY_AUX_FORMS[person], 'LOCAL_MIXED_TENSE', expl, confident, 'VERBS');
+              i = endIdx - 1;
+              continue;
+            }
+            // ir a + another unambiguously conjugated verb
+            const unambiguous = set('tengo tienes tiene tenemos tienen hago haces hace hacemos hacen estoy estás estamos están quiero quieres quiere queremos quieren puedo puedes puede podemos pueden soy eres somos son voy vas vamos vais van vengo vienes viene venimos vienen fui fuiste fue fuimos fueron hice hizo hicimos hicieron tuve tuvo tuvimos estuve estuvo trabajé trabajó busqué buscó comí comió');
+            if (unambiguous.has(n2) && !proper(i + 1)) {
+              const p = diaryWordToParticiple(n2, n3);
+              let inf = p ? diaryPartVerb(p) : '';
+              if (p === 'sido') inf = 'ser';
+              if (p === 'ido') inf = 'ir';
+              if (inf.endsWith('se') && inf.length > 4) inf = inf.slice(0, -2);
+              const ctx = context(i);
+              if (p && inf) {
+                const past = ctx === 'closed' || ctx === 'today';
+                const value = past ? pastForm(p, person, ctx) : w + ' a ' + inf;
+                const expl = 'Після «' + w + ' a» потрібен інфінітив, а «' + n2 + '» — вже відмінюване дієслово.' +
+                  (past ? tenseName(ctx) : ' Для майбутнього скажіть «' + w + ' a ' + inf + '».');
+                push(ts[i].start, ts[i + 2].end, value, 'LOCAL_MIXED_TENSE', expl, past || ctx === 'future', 'VERBS');
+                i += 1;
+                continue;
+              }
+            }
+          }
+
+          // 1b. haber + infinitive or conjugated form
+          if ((DIARY_AUX_PERSON[w] !== undefined || DIARY_HABER_PLUSCUAM[w]) && chain(i, i + 1) && n1 && !proper(i + 1)) {
+            const isPlus = !!DIARY_HABER_PLUSCUAM[w];
+            const person = isPlus ? DIARY_HABER_PLUSCUAM[w][0] : DIARY_AUX_PERSON[w];
+            if (diaryIsParticiple(n1)) {
+              // The main verb of a perfect tense is still a movement verb; handle its destination below.
+            } else if (n1 === 'de' || n1 === 'que') {
+              // "haber de / haber que" are valid constructions.
+            } else {
+              let p = null;
+              // Invariable participle: hemos ido, not hemos idos.
+              const mInflect = n1.match(/^(.+?)(ad|id|íd)(a|os|as)$/);
+              let candidate = mInflect ? mInflect[1] + mInflect[2] + 'o' : '';
+              const irregularInflect = { hecha: 'hecho', hechos: 'hecho', hechas: 'hecho', dicha: 'dicho', dichos: 'dicho', dichas: 'dicho', vista: 'visto', vistos: 'visto', vistas: 'visto', escrita: 'escrito', escritos: 'escrito', abiertas: 'abierto', abierta: 'abierto' };
+              if (irregularInflect[n1]) candidate = irregularInflect[n1];
+              if (candidate && lx.part[candidate] && !/^(nada|vida|comida|bebida|salida|llegada|llamada|parecida)$/.test(n1)) p = candidate;
+              if (!p && lx.inf[n1]) {
+                const v = lx.inf[n1];
+                const reflexiveInf = v.endsWith('se') && v.length > 4;
+                if (!reflexiveInf || DIARY_REFLEXIVE_PRONOUNS[prev] !== undefined) p = diaryWordToParticiple(n1, n2);
+              }
+              if (!p && !lx.inf[n1]) {
+                const excluded = set('de que a y o la el los las un una si no ni ya aquí allí ahí ahora bien mal muy más menos también nada todo todos toda todas algo tanto cada solo sólo ha he han has hola');
+                if (!excluded.has(n1) && lx.finite[n1]) p = diaryFiniteParticiple(n1, n2);
+              }
+              if (p) {
+                const ctx = context(i);
+                let value = w + ' ' + p;
+                if (!isPlus && ctx === 'closed' && diaryContextMarkers(sentence).some(m => m.type === 'closed')) {
+                  const ind = diaryIndefFromPart(p, person);
+                  if (ind) value = ind;
+                }
+                const kind = lx.inf[n1] ? 'інфінітив' : (candidate === p ? 'дієприкметник, змінений за родом або числом' : 'відмінювана форма дієслова');
+                push(ts[i].start, ts[i + 1].end, value, 'LOCAL_HABER_FORM',
+                  'Після допоміжного дієслова «' + w + '» (haber) потрібен незмінний дієприкметник (participio), а «' + n1 + '» — ' + kind + '. Тому: «' + value + '».',
+                  true, 'VERBS');
+              }
+            }
+          }
+
+          // 1c. estar + ido / venido
+          const estar = { estoy: 0, 'estás': 1, 'está': 2, estamos: 3, 'estáis': 4, 'están': 5, estaba: 0, estabas: 1, 'estábamos': 3, estabais: 4, estaban: 5, estuve: 0, estuviste: 1, estuvo: 2, estuvimos: 3, estuvieron: 5 };
+          if (estar[w] !== undefined && chain(i, i + 1) && /^(ido|ida|idos|idas|venido|venida|venidos|venidas)$/.test(n1)) {
+            const p = n1.startsWith('id') ? 'ido' : 'venido';
+            const ctx = context(i);
+            const person = estar[w];
+            const value = pastForm(p, person, ctx);
+            const hasDestination = chain(i + 1, i + 2) && (/^(a|al|allí|ahí|aquí|hacia)$/.test(n2) || !!destinations[n2]);
+            const confident = hasDestination && ctx !== 'future';
+            push(ts[i].start, ts[i + 1].end, value, 'LOCAL_ESTAR_PARTICIPLE',
+              '«Estar» описує стан або місце. Щоб сказати про минулу дію «ходив / приходив», потрібне haber + дієприкметник або indefinido: «' + value + '».',
+              confident, 'VERBS');
+          }
+
+          // 1d. fui / fue + infinitive
+          if (/^(fui|fuiste|fue|fuimos|fuisteis|fueron)$/.test(w) && chain(i, i + 1) && lx.inf[n1] && !proper(i + 1)) {
+            const explicitStart = i === 0 || /[,;:]$/.test(text.slice(base, ts[i].start).trim());
+            const introductory = /^(yo|tú|él|ella|nosotros|nosotras|ellos|ellas|hoy|ayer|anteayer|anoche|mañana|tarde|noche|después|luego|entonces|allí|ahí|también|no)$/.test(prev);
+            if (explicitStart || introductory) {
+              // Ser can introduce an action as a subject: skip noun-like abstract forms.
+              if (n1 === 'ir') {
+                push(ts[i].start, ts[i + 1].end, w, 'LOCAL_FUE_INFINITIVE',
+                  '«' + w + '» вже може означати «пішов / пішла» (ir). Додатковий інфінітив «ir» тут зайвий: скажіть «' + w + '» і далі напрямок.', true, 'VERBS');
+              } else {
+                const allowed = set('trabajar comprar buscar tomar comer cenar desayunar pasear caminar nadar visitar dormir descansar bailar entrenar estudiar ver hacer correr cocinar limpiar almorzar merendar beber');
+                if (allowed.has(n1)) {
+                  push(ts[i].start, ts[i + 1].end, w + ' a ' + n1, 'LOCAL_FUE_INFINITIVE',
+                    'Якщо «' + w + '» означає рух («пішов / пішла»), перед наступною дією потрібен прийменник «a»: «' + w + ' a ' + n1 + '».', true, 'PREPOSITIONS');
+                }
+              }
+            }
+          }
+
+          // 4. Movement + bare destination
+          let combinedCenter = false;
+          if (movement.has(w) && chain(i, i + 1) && destinations[n1] && !proper(i + 1)) {
+            const prevBlocks = determiners.has(prev) || /^(de|con|sin|para|por|en)$/.test(prev) && !/^(ir|venir|llegar|volver)$/.test(w);
+            // A conjugated form used as a noun: "el vino", "mi vuelta".
+            let nounUse = prevBlocks;
+            if (w === 'vino' && !/^(yo|tú|él|ella|no|también|ayer|hoy|después|luego|entonces|allí|ahí)$/.test(prev)) {
+              // Still allow when vino begins the sentence or follows a time phrase.
+              nounUse = nounUse || !(i === 0 || /^(y|e)$/.test(prev));
+            }
+            if (w === 'va' && /^(la|qué|que)$/.test(prev)) nounUse = true;
+            // fui/fue can also be forms of ser ("El resultado fue trabajo").
+            if (/^(fui|fuiste|fue|fuimos|fuisteis|fueron)$/.test(w)) {
+              const begins = i === 0 || /[,;:]$/.test(text.slice(base, ts[i].start).trim());
+              const intro = /^(yo|tú|él|ella|usted|nosotros|nosotras|ellos|ellas|ustedes|no|hoy|ayer|anteayer|anoche|mañana|tarde|noche|después|luego|entonces|allí|ahí|también|y|pero|cuando)$/.test(prev);
+              if (!begins && !intro) nounUse = true;
+            }
+            if (!nounUse) {
+              let endIdx = i + 1;
+              let dest = destinations[n1];
+              if (n1 === 'centro' && W(i + 2) === 'ciudad' && chain(i + 1, i + 2) && !proper(i + 2)) {
+                endIdx = i + 2;
+                dest = 'al centro de la ciudad';
+                combinedCenter = true;
+              }
+              const value = dest;
+              push(ts[i + 1].start, ts[endIdx].end, value, 'LOCAL_MOVEMENT_PREPOSITION',
+                'Після дієслова руху напрямок позначають прийменником «a»: a + el = al, a + la = a la. З «casa» зазвичай кажуть просто «a casa». Тут потрібно: «' + dest + '».' +
+                (combinedCenter ? ' Також «centro ciudad» → «centro de la ciudad»: між цими іменниками потрібні «de la».' : ''),
+                true, 'PREPOSITIONS');
+            }
+          }
+          if (w === 'centro' && n1 === 'ciudad' && chain(i, i + 1) && !proper(i) && !proper(i + 1)) {
+            const already = result.some(r => r.offset <= ts[i].start && r.offset + r.length >= ts[i + 1].end);
+            if (!already) push(ts[i].start, ts[i + 1].end, 'centro de la ciudad', 'LOCAL_CENTER_CITY',
+              'Іспанською кажуть «centro de la ciudad» — центр міста. Зв’язок між словами передають «de la».', true, 'PREPOSITIONS');
+          }
+
+          // 5. Missing indefinite article
+          if (objectVerbs[w] && chain(i, i + 1) && (countF.has(n1) || countM.has(n1)) && !proper(i + 1) && !determiners.has(prev)) {
+            const verb = objectVerbs[w];
+            const clauseBefore = text.slice(base, ts[i].start).split(/[,;:]/).pop().toLowerCase();
+            const negative = /(?<![a-záéíóúüñ])(no|nunca|tampoco|sin|jamás|nada|nadie|ningún|ninguna|ni)(?![a-záéíóúüñ])/i.test(clauseBefore);
+            const reflexive = /^(me|te|se|nos|os)$/.test(prev) || (verb === 'encontrar' && i > 1 && /^(me|te|se|nos|os)$/.test(W(i - 2)) && /^(he|has|ha|hemos|habéis|han)$/.test(prev));
+            let boundary = i + 2 >= ts.length || !join(i + 1, i + 2);
+            if (!boundary) {
+              const follow = n2;
+              boundary = /^(y|e|o|pero|porque|que|para|en|de|del|con|sin|cerca|al|a|allí|ahí|aquí|hoy|ayer|esta|este|también|muy|bastante|donde)$/.test(follow)
+                || adjective.test(follow) || /^(grande|interesante|agradable|libre|favorito|favorita|central)$/.test(follow)
+                || proper(i + 2);
+            }
+            const badBuy = verb === 'comprar' && people.has(n1);
+            if (!negative && !reflexive && boundary && !badBuy) {
+              const article = countF.has(n1) ? 'una' : 'un';
+              const personal = people.has(n1) && (verb === 'ver' || verb === 'encontrar') ? 'a ' : '';
+              const value = ts[i].raw + ' ' + personal + article + ' ' + ts[i + 1].raw;
+              push(ts[i].start, ts[i + 1].end, value, 'LOCAL_INDEFINITE_ARTICLE',
+                '«' + n1 + '» — злічуваний іменник в однині. Коли йдеться про один невизначений предмет або людину, потрібен артикль «' + article + '».' +
+                (personal ? ' Перед людиною після «' + verb + '» також ставиться «a».' : ''),
+                true, 'GRAMMAR');
+            }
+          }
+
+          // 6. Noun and adjective agreement, including "café con leche"
+          if ((fem.has(w) || masc.has(w)) && !proper(i)) {
+            const gender = fem.has(w) ? 'f' : 'm';
+            const dependent = /^(de|del|con|sin|para|y|e|o|u)$/.test(prev);
+            if (!dependent) {
+              let k = i;
+              if (chain(i, i + 2) && /^(con|sin)$/.test(n1) && complements.has(n2) && !proper(i + 2)) k = i + 2;
+              let j = k + 1;
+              let copula = false;
+              if (j < ts.length && join(j - 1, j) && /^(es|era|fue|está|estaba|estuvo|será|parece|parecía)$/.test(W(j))) {
+                copula = true;
+                j++;
+              } else if (j + 1 < ts.length && chain(j - 1, j + 1) && W(j) === 'no' && /^(es|era|fue|está|estaba|estuvo|será|parece)$/.test(W(j + 1))) {
+                copula = true;
+                j += 2;
+              }
+              let adv = false;
+              if (j < ts.length && join(j - 1, j) && /^(muy|bastante|demasiado|tan|súper|super)$/.test(W(j))) {
+                adv = true;
+                j++;
+              } else if (j + 1 < ts.length && chain(j - 1, j + 1) && W(j) === 'un' && W(j + 1) === 'poco') {
+                adv = true;
+                j += 2;
+              }
+              if (j < ts.length && join(j - 1, j) && adjective.test(W(j)) && !proper(j)) {
+                const a = W(j);
+                const fixed = a.slice(0, -1) + (gender === 'f' ? 'a' : 'o');
+                const mismatch = fixed !== a;
+                let phraseStart = i;
+                const hasDet = i > 0 && join(i - 1, i) && /^(el|la|mi|su|nuestra|nuestro|esta|este|esa|ese|una|un|tu)$/.test(prev);
+                if (hasDet) phraseStart = i - 1;
+                const before = text.slice(0, ts[phraseStart].start);
+                const after = text.slice(ts[j].end);
+                const beginsFragment = !before.trim() || /(?:[.!?…;\n]|(?<!\d),)\s*$/.test(before);
+                const endsFragment = /^\s*(?:$|[.,;!?…\n])/.test(after);
+                const determinerConflict = hasDet && ((gender === 'm' && /^(la|una|esta|esa)$/.test(prev)) || (gender === 'f' && w !== 'agua' && /^(el|un|este|ese)$/.test(prev)));
+                const standalone = !copula && beginsFragment && endsFragment && !determinerConflict && !personAdj.test(a) && (mismatch || adv);
+                const ctx = context(i);
+                const earlier = text.slice(0, ts[i].end).toLowerCase();
+                const earlierWords = earlier.match(/[a-záéíóúüñ]+/g) || [];
+                const hasPastVerb = earlierWords.some(x => {
+                  if (DIARY_AUX_PERSON[x] !== undefined || DIARY_HABER_PLUSCUAM[x]) return true;
+                  return (lx.finite[x] || []).some(() => false) || (vi.index[x] || []).some(c => /^(indefinido|imperfecto)$/.test(c.tense));
+                }) || /(ado|ido|ído)(?![a-záéíóúüñ])/i.test(earlier);
+                const past = ctx === 'closed' || ctx === 'today' && hasPastVerb || hasPastVerb || ctx === 'period' && hasPastVerb;
+                const genderExpl = '«' + w + '» — ' + (gender === 'f' ? 'іменник жіночого роду' : 'іменник чоловічого роду') +
+                  (k > i ? ', і прикметник узгоджується саме з ним, а не з «' + W(i + 2) + '»' : '') +
+                  '. Тому потрібно «' + fixed + '».' + (w === 'agua' ? ' «Agua» — жіночого роду, хоча перед ним кажуть «el agua».' : '');
+
+                if (standalone && (mismatch || (adv && /,\s*$/.test(before) && past))) {
+                  const article = hasDet ? '' : ((gender === 'f' && w !== 'agua') ? 'la ' : 'el ');
+                  let phrase = text.slice(ts[phraseStart].start, ts[j].start) + fixed;
+                  const verb = past ? 'estaba' : 'está';
+                  // Insert the copula after the noun phrase, before any adverb.
+                  const nounPhrase = text.slice(ts[phraseStart].start, ts[k].end);
+                  const tail = text.slice(ts[k + 1].start, ts[j].start) + fixed;
+                  phrase = article + nounPhrase + ' ' + verb + ' ' + tail;
+                  let start = ts[phraseStart].start;
+                  let value = phrase;
+                  const comma = before.match(/,\s*$/);
+                  if (comma) {
+                    phrase = phrase.charAt(0).toUpperCase() + phrase.slice(1);
+                    start = before.length - comma[0].length;
+                    value = '. ' + phrase;
+                  }
+                  push(start, ts[j].end, value, 'LOCAL_NOUN_ADJECTIVE',
+                    (mismatch ? genderExpl + ' ' : '') + 'Тут бракує дієслова «бути»: для опису стану потрібне «' + verb + '».',
+                    true, 'AGREEMENT');
+                } else if (mismatch && (copula || !personAdj.test(a))) {
+                  push(ts[i].start, ts[j].end, text.slice(ts[i].start, ts[j].start) + fixed, 'LOCAL_NOUN_ADJECTIVE', genderExpl, true, 'AGREEMENT');
+                }
+              }
+            }
+          }
+
+          // 3. Por la mañana in a diary about today
+          if (w === 'por' && n1 === 'la' && n2 === 'mañana' && chain(i, i + 2)) {
+            const markers = diaryContextMarkers(sentence);
+            const low = ' ' + sentence.toLowerCase().replace(/[^a-záéíóúüñ]+/g, ' ') + ' ';
+            const habitual = / (siempre|normalmente|generalmente|habitualmente|cada|todos|todas|antes|nunca|solía|solíamos|a menudo|casi) /.test(low);
+            const otherDay = markers.some(m => m.type === 'closed' || m.type === 'future');
+            let perfect = false, indef = false;
+            for (let q = 0; q < ts.length; q++) {
+              const x = W(q);
+              if ((DIARY_AUX_PERSON[x] !== undefined) && join(q, q + 1) && diaryIsParticiple(W(q + 1))) perfect = true;
+              if (DIARY_IR_FORMS[x] !== undefined && chain(q, q + 3) && W(q + 1) === 'a' && W(q + 2) === 'haber' && diaryIsParticiple(W(q + 3))) perfect = true;
+              if (DIARY_IR_FORMS[x] !== undefined && chain(q, q + 2) && W(q + 1) === 'a' && DIARY_AUX_PERSON[W(q + 2)] !== undefined) perfect = true;
+              if (!determiners.has(q > 0 ? W(q - 1) : '') && (vi.index[x] || []).some(c => c.tense === 'indefinido') && !(vi.index[x] || []).some(c => c.tense === 'presente')) indef = true;
+            }
+            const ctx = context(i);
+            if (!habitual && !otherDay && ((perfect || indef) && ctx === 'today' || perfect && !ctx)) {
+              const value = ts[i].raw.charAt(0) === 'P' ? 'Esta mañana' : 'esta mañana';
+              push(ts[i].start, ts[i + 2].end, value, 'LOCAL_THIS_MORNING',
+                'Про ранок сьогоднішнього дня кажуть «esta mañana». «Por la mañana» частіше означає «вранці» загалом або звичну дію, а також уживається з іншими днями: «ayer por la mañana».',
+                perfect && ctx === 'today', 'VERBS');
+            }
+          }
+
+          // 7. Soft hint: ahí -> allí
+          if (w === 'ahí' && !/^(de|por|hasta|desde)$/.test(prev)) {
+            let past = false;
+            for (let q = 0; q < ts.length; q++) {
+              const x = W(q);
+              if ((DIARY_AUX_PERSON[x] !== undefined || DIARY_HABER_PLUSCUAM[x]) && join(q, q + 1) && (diaryIsParticiple(W(q + 1)) || lx.inf[W(q + 1)])) past = true;
+              if (DIARY_IR_FORMS[x] !== undefined && chain(q, q + 2) && W(q + 1) === 'a' && (W(q + 2) === 'haber' || DIARY_AUX_PERSON[W(q + 2)] !== undefined)) past = true;
+              if ((vi.index[x] || []).some(c => c.tense === 'indefinido' || c.tense === 'imperfecto') && !(vi.index[x] || []).some(c => c.tense === 'presente')) past = true;
+            }
+            if (past) {
+              push(ts[i].start, ts[i].end, 'allí', 'LOCAL_ALLI_HINT',
+                '«Ahí» тут не є грубою помилкою, але в розповіді про минулу подію в іншому місці природніше звучить «allí» («там»).',
+                false, 'STYLE');
+            }
+          }
+        }
+      }
+      // Do not repeat soft hints that overlap a confirmed correction.
+      const cleanHints = hints.filter((h, idx) => !result.some(r => overlap(r, h)) && hints.findIndex(x => x.offset === h.offset && x.length === h.length) === idx);
+      return result.concat(cleanHints);
+    }
+
     // A few common agreement errors that the online checker may miss in casual text.
     function diaryLocalGrammar(text, existing) {
       const result = [];
-      const fem = new Set('casa semana mañana tarde noche espalda pierna mano cena comida amiga madre hija clienta familia habitación ciudad cabeza música película'.split(' '));
-      const masc = new Set('trabajo masaje cliente amigo padre hijo gabinete momento año mes libro café desayuno cuerpo brazo día'.split(' '));
-      const adjStems = 'bonit|cansad|content|tranquil|larg|cort|limpi|suci|pequeñ|nuev|viej|frí|pesad|liger|cómod|incómod|ocupad|agotad|vací|llen|abiert|cerrad|buen|mal';
+      const fem = new Set('casa semana mañana tarde noche espalda pierna mano cena comida amiga madre hija clienta familia habitación ciudad cabeza música película cafetería leche tienda playa calle agua ensalada sopa pizza fruta carne bebida infusión cerveza tarta tortilla toalla camisa fiesta manzana mesa silla'.split(' '));
+      const masc = new Set('trabajo masaje cliente amigo padre hijo gabinete momento año mes libro café desayuno cuerpo brazo día té pan zumo almuerzo centro gimnasio parque supermercado mercado restaurante hotel vino arroz pollo pescado queso chocolate helado pastel aceite jabón coche tren autobús cine museo piso apartamento tiempo servicio precio regalo vestido plato problema'.split(' '));
+      const adjStems = 'bonit|cansad|content|tranquil|larg|cort|limpi|suci|pequeñ|nuev|viej|frí|pesad|liger|cómod|incómod|ocupad|agotad|vací|llen|abiert|cerrad|buen|mal|ric|delicios|fresc|car|barat|salad|sabros|amarg|ácid|dur|bland|fe|oscur|sec|mojad|tibi';
       const adj = new RegExp('^(?:' + adjStems + ')[oa]$', 'i');
       const re = /(?:^|[^a-záéíóúüñ])(?:la|el|mi|su|nuestra|nuestro|esta|este|esa|ese|una|un) +([a-záéíóúüñ]+) +(?:no +)?(?:es|era|fue|está|estaba|estuvo|será|parece) +(?:(?:muy|bastante|demasiado|tan|un poco) +)?([a-záéíóúüñ]+)/gi;
       for (const m of text.matchAll(re)) {
@@ -6135,9 +6702,9 @@
       const tense = diaryTenseChanges(diaryCorrectedText);
       document.getElementById('diary-explanations').classList.add('show');
       const items = grammar.map((m, i) => {
-        const to = m.applied !== undefined ? m.applied : m.replacements[0];
+        const to = m.applied !== undefined ? m.applied : (m.hintSuggestion !== undefined ? m.hintSuggestion : m.replacements[0]);
         return '<div class="diary-error-item" id="diary-error-' + i + '">' +
-          '<div class="diary-error-head">' + (i + 1) + '. <span lang="es">' + escapeHtml(m.fragment) + '</span> → <span class="diary-to" lang="es">' +
+          '<div class="diary-error-head">' + (i + 1) + '. ' + (m.hintSuggestion !== undefined ? 'Підказка: ' : '') + '<span lang="es">' + escapeHtml(m.fragment) + '</span> → <span class="diary-to" lang="es">' +
           (to !== undefined ? (escapeHtml(to) || 'прибрати') : 'потрібно перевірити') + '</span></div>' +
           '<div class="diary-expl" id="diary-expl-' + i + '">💡 ' + escapeHtml(m.translatedMessage || m.explanation) + '</div></div>';
       });
@@ -6208,6 +6775,9 @@
       continuo: { es: 'estar + gerundio', uk: 'дія, що відбувається саме зараз' },
       infinitivo: { es: 'infinitivo', uk: 'неозначена форма (інфінітив)' },
       gerundio: { es: 'gerundio', uk: 'дієприслівник («роблячи»)' },
+      auxiliar: { es: 'haber — auxiliar', uk: 'допоміжне дієслово haber; разом із дієприкметником утворює perfecto compuesto' },
+      obligatorio: { es: 'haber de / haber que + infinitivo', uk: 'необхідність («треба»)' },
+      mixto: { es: 'construcción incorrecta / mixta', uk: 'неправильна або змішана конструкція' },
     };
 
     // Irregular verbs: forms listed for yo, tú, él, nosotros, vosotros, ellos.
@@ -6252,6 +6822,7 @@
     const DIARY_REGULAR = ['trabajar', 'descansar', 'levantarse', 'ducharse', 'desayunar', 'comer', 'cenar', 'llegar', 'llamar', 'hablar', 'terminar', 'preparar', 'ayudar', 'necesitar', 'gustar', 'quedar', 'quedarse', 'pasar', 'comprar', 'caminar', 'pasear', 'tomar', 'usar', 'esperar', 'limpiar', 'estudiar', 'mirar', 'escuchar', 'visitar', 'viajar', 'cocinar', 'entrenar', 'masajear', 'relajar', 'relajarse', 'cansar', 'cansarse', 'reservar', 'cancelar', 'cambiar', 'pagar', 'contestar', 'preguntar', 'explicar', 'enseñar', 'dejar', 'llevar', 'acabar', 'bailar', 'nadar', 'desayunar', 'merendar', 'beber', 'aprender', 'correr', 'vender', 'responder', 'comprender', 'vivir', 'recibir', 'subir', 'escribir', 'abrir', 'decidir', 'compartir', 'asistir', 'permitir', 'sufrir', 'dormir', 'sentir', 'salir'];
 
     const DIARY_VERB_UK = {
+      buscar: 'шукати',
       ser: 'бути (постійна ознака)', estar: 'бути (стан, місце)', ir: 'йти / їхати', tener: 'мати', hacer: 'робити', poder: 'могти', querer: 'хотіти', venir: 'приходити', decir: 'казати', dar: 'давати', ver: 'бачити', haber: 'допоміжне дієслово / є', poner: 'класти', salir: 'виходити', saber: 'знати / вміти', dormir: 'спати', sentir: 'відчувати', sentirse: 'почуватися', levantarse: 'вставати', acostarse: 'лягати спати', ducharse: 'приймати душ', despertarse: 'прокидатися',
       trabajar: 'працювати', descansar: 'відпочивати', desayunar: 'снідати', comer: 'їсти / обідати', cenar: 'вечеряти', llegar: 'приходити / прибувати', llamar: 'дзвонити', hablar: 'говорити', terminar: 'закінчувати', preparar: 'готувати', ayudar: 'допомагати', necesitar: 'потребувати', gustar: 'подобатися', quedar: 'домовлятися / залишатися', quedarse: 'залишатися', pasar: 'проводити (час) / траплятися', comprar: 'купувати', caminar: 'ходити пішки', pasear: 'гуляти', tomar: 'брати / пити', usar: 'використовувати', esperar: 'чекати', limpiar: 'прибирати', estudiar: 'вчитися', mirar: 'дивитися', escuchar: 'слухати', visitar: 'відвідувати', viajar: 'подорожувати', cocinar: 'готувати їжу', entrenar: 'тренуватися', masajear: 'масажувати', relajar: 'розслабляти', relajarse: 'розслаблятися', cansar: 'втомлювати', cansarse: 'втомлюватися', reservar: 'бронювати', cancelar: 'скасовувати', cambiar: 'змінювати', pagar: 'платити', contestar: 'відповідати', preguntar: 'питати', explicar: 'пояснювати', enseñar: 'навчати / показувати', dejar: 'залишати', llevar: 'нести / носити', acabar: 'закінчувати', bailar: 'танцювати', nadar: 'плавати', merendar: 'перекушувати', beber: 'пити', aprender: 'вчитися', correr: 'бігати', vender: 'продавати', responder: 'відповідати', comprender: 'розуміти', vivir: 'жити', recibir: 'отримувати', subir: 'підніматися', escribir: 'писати', abrir: 'відкривати', decidir: 'вирішувати', compartir: 'ділитися', asistir: 'бути присутнім', permitir: 'дозволяти', sufrir: 'страждати', volver: 'повертатися', empezar: 'починати', pedir: 'просити', seguir: 'продовжувати', conocer: 'знати (бути знайомим)', traer: 'приносити', oír: 'чути', leer: 'читати', encontrar: 'знаходити', encontrarse: 'почуватися / зустрічатися', recordar: 'пам’ятати', doler: 'боліти', jugar: 'грати', irse: 'йти / йти геть', ponerse: 'ставати / одягати',
     };
@@ -6369,23 +6940,74 @@
         const next2 = i + 2 < tokens.length ? tokens[i + 2].lower : '';
         const reflexivePronoun = DIARY_REFLEXIVE_PRONOUNS[prev] !== undefined && !used.has(i - 1) ? prev : null;
 
+        const linked = (a, b) => {
+          if (a < 0 || b >= tokens.length) return false;
+          for (let k = a; k < b; k++) {
+            if (!/^[ \t]+$/.test(sentence.slice(tokens[k].start + tokens[k].text.length, tokens[k + 1].start))) return false;
+          }
+          return true;
+        };
+        const addMixed = (end, verb, persons, warning) => {
+          found.push({ text: tokens.slice(i, end + 1).map(t => t.text).join(' '), verb, reflexive: false, tense: 'mixto', persons, warning });
+          for (let k = i; k <= end; k++) used.add(k);
+        };
+        if (DIARY_IR_FORMS[w] !== undefined && next === 'a' && linked(i, i + 2)) {
+          const next3 = i + 3 < tokens.length ? tokens[i + 3].lower : '';
+          const p = linked(i, i + 3) ? diaryWordToParticiple(next3, i + 4 < tokens.length ? tokens[i + 4].lower : '') : null;
+          if (next2 === 'haber' && p) {
+            addMixed(i + 3, diaryPartVerb(p), [DIARY_IR_FORMS[w]],
+              'Змішано майбутній час «' + w + ' a + інфінітив» і минулий час «haber + дієприкметник». Для події сьогодні: «' + DIARY_AUX_FORMS[DIARY_IR_FORMS[w]] + ' ' + p + '»; для ayer: «' + diaryIndefFromPart(p, DIARY_IR_FORMS[w]) + '».');
+            continue;
+          }
+          if (DIARY_AUX_PERSON[next2] !== undefined) {
+            addMixed(p ? i + 3 : i + 2, p ? diaryPartVerb(p) : 'haber', [DIARY_IR_FORMS[w]],
+              'Після «' + w + ' a» потрібен інфінітив. «' + next2 + '» — відмінювана форма haber; ці часи не можна поєднувати так.');
+            continue;
+          }
+        }
+
         // Perfecto compuesto / pluscuamperfecto: haber + participio (pronoun may sit in between: me he levantado)
         let auxIdx = i, partIdx = -1;
         if (DIARY_HABER_PERFECTO[w] !== undefined || DIARY_HABER_PLUSCUAM[w]) {
-          if (vi.participles[next]) partIdx = i + 1;
-          else if (DIARY_REFLEXIVE_PRONOUNS[next] !== undefined && vi.participles[next2]) partIdx = i + 2;
+          if (linked(i, i + 1) && (vi.participles[next] || diaryIsParticiple(next))) partIdx = i + 1;
+          else if (linked(i, i + 2) && DIARY_REFLEXIVE_PRONOUNS[next] !== undefined && (vi.participles[next2] || diaryIsParticiple(next2))) partIdx = i + 2;
         }
         if (partIdx > 0) {
-          const verb = vi.participles[tokens[partIdx].lower];
+          const verb = vi.participles[tokens[partIdx].lower] || diaryPartVerb(tokens[partIdx].lower);
           const isPlus = !!DIARY_HABER_PLUSCUAM[w];
           let person = isPlus ? DIARY_HABER_PLUSCUAM[w] : [DIARY_HABER_PERFECTO[w]];
           const subj = subjectBefore(i);
           if (subj !== null && person.includes(subj)) person = [subj];
           const refl = DIARY_REFLEXIVE_PRONOUNS[prev] !== undefined || (partIdx === i + 2);
-          found.push({ text: tokens.slice(i, partIdx + 1).map(t => t.text).join(' '), verb, reflexive: refl, tense: isPlus ? 'pluscuamperfecto' : 'perfecto', persons: person });
+          found.push({ text: tokens.slice(i, partIdx + 1).map(t => t.text).join(' '), verb, reflexive: refl, tense: isPlus ? 'pluscuamperfecto' : 'perfecto', persons: person,
+            auxiliary: '«' + tokens[i].text + '» — допоміжне дієслово haber + дієприкметник «' + tokens[partIdx].text + '»: ' + (isPlus ? 'pretérito pluscuamperfecto.' : 'pretérito perfecto compuesto.') });
           for (let k = i; k <= partIdx; k++) used.add(k);
           continue;
         }
+        // Auxiliary haber must not be presented as an ordinary present-tense verb.
+        if (DIARY_HABER_PERFECTO[w] !== undefined || DIARY_HABER_PLUSCUAM[w]) {
+          const persons = DIARY_HABER_PLUSCUAM[w] ? DIARY_HABER_PLUSCUAM[w] : [DIARY_HABER_PERFECTO[w]];
+          const isFormalObligation = linked(i, i + 1) && (next === 'de' || (w === 'ha' && next === 'que'));
+          const lx = diaryLexical();
+          let p = null;
+          if (linked(i, i + 1) && !isFormalObligation) {
+            if (lx.inf[next]) p = diaryWordToParticiple(next, next2);
+            else if (lx.finite[next] && !/^(de|que|a|y|o)$/.test(next)) p = diaryFiniteParticiple(next, next2);
+          }
+          if (p) {
+            addMixed(i + 1, diaryPartVerb(p), persons,
+              '«' + w + '» — допоміжне дієслово haber. Після нього потрібен дієприкметник: «' + w + ' ' + p + '».');
+          } else if (isFormalObligation) {
+            found.push({ text: tokens[i].text + ' ' + tokens[i + 1].text, verb: 'haber', reflexive: false, tense: 'obligatorio', persons });
+            used.add(i); used.add(i + 1);
+          } else {
+            found.push({ text: tokens[i].text, verb: 'haber', reflexive: false, tense: 'auxiliar', persons,
+              warning: '«' + w + '» — допоміжне дієслово haber. Перевірте, чи після нього стоїть дієприкметник (participio).' });
+            used.add(i);
+          }
+          continue;
+        }
+
         // ir a + infinitivo
         if (DIARY_IR_FORMS[w] !== undefined && next === 'a' && (vi.infinitives[next2] || /^[a-záéíóúñ]+(ar|er|ir|arse|erse|irse)$/.test(next2))) {
           const verb = vi.infinitives[next2] || next2;
@@ -6478,7 +7100,7 @@
         const verbHtml = verbs.length ? verbs.map(v => {
           const t = DIARY_TENSES[v.tense] || { es: v.tense, uk: '' };
           const why = DIARY_TENSE_WHY[v.tense] || '';
-          return `<div class="diary-verb"><b lang="es">${escapeHtml(v.text)}</b> → ${escapeHtml(diaryVerbLabel(v.verb, v.reflexive))}<br>${escapeHtml(t.es)} — ${escapeHtml(t.uk)}; особа: ${escapeHtml(diaryPersonsUk(v.persons))}${why ? '<br><span class="diary-auto">' + escapeHtml(why) + '</span>' : ''}</div>`;
+          return `<div class="diary-verb"><b lang="es">${escapeHtml(v.text)}</b> → ${escapeHtml(diaryVerbLabel(v.verb, v.reflexive))}<br>${escapeHtml(t.es)} — ${escapeHtml(t.uk)}; особа: ${escapeHtml(diaryPersonsUk(v.persons))}${why ? '<br><span class="diary-auto">' + escapeHtml(why) + '</span>' : ''}${v.auxiliary ? '<br><span class="diary-auto">' + escapeHtml(v.auxiliary) + '</span>' : ''}${v.warning ? '<br><span class="diary-note">⚠️ ' + escapeHtml(v.warning) + '</span>' : ''}</div>`;
         }).join('') : '<div class="diary-auto">Дієслів зі словника розбору не знайдено.</div>';
         const hints = diaryTimeHints(sentence, verbs).map(h => `<div class="diary-note">⚠️ ${escapeHtml(h)}</div>`).join('');
         return `<div class="diary-sentence"><div class="diary-sentence-es" lang="es">${escapeHtml(sentence)}</div>${verbHtml}${hints}</div>`;
@@ -6489,7 +7111,26 @@
     function diaryCollectMatches(doc, raw) {
       const text = diaryDocText(doc);
       const all = (raw || []).slice();
-      return diaryNormalizeMatches(text, all.concat(diaryLocalGrammar(text, all.filter(m => m && Number.isInteger(m.offset) && Number.isInteger(m.length)))));
+      const valid = all.filter(m => m && Number.isInteger(m.offset) && Number.isInteger(m.length));
+      let local = diaryLocalGrammar(text, valid);
+      const extra = diaryExtraRules(text);
+      const overlaps = (a, b) => a.offset < b.offset + Math.max(1, b.length) && b.offset < a.offset + Math.max(1, a.length);
+      const confirmed = extra.filter(e => e.replacements.length);
+      local = local.filter(l => !confirmed.some(e => overlaps(l, e)));
+      const spellingFix = m => {
+        const replacement = m.replacements && m.replacements[0] && m.replacements[0].value;
+        return typeof replacement === 'string' && diaryIsSilentMatch(text, m) && diaryPlain(text.substr(m.offset, m.length)) !== diaryPlain(replacement);
+      };
+      const kept = valid.filter(m => !confirmed.some(e => overlaps(m, e)) || spellingFix(m));
+      const filteredExtra = extra.filter(e => {
+        if (e.replacements.length) return !kept.some(k => spellingFix(k) && overlaps(k, e));
+        return !kept.concat(local).some(k => !diaryIsSilentMatch(text, k) && overlaps(k, e));
+      });
+      const normalized = diaryNormalizeMatches(text, kept.concat(local, filteredExtra));
+      normalized.forEach(m => {
+        if (/^LOCAL_/.test(m.ruleId)) m.silent = false;
+      });
+      return normalized;
     }
 
     async function checkDiary() {
@@ -6529,7 +7170,8 @@
           if (spellingChanged) {
             try {
               const secondText = diaryDocText(doc);
-              const second = diaryCollectMatches(doc, await diaryCheckWithLanguageTool(secondText));
+              const second = diaryCollectMatches(doc, await diaryCheckWithLanguageTool(secondText)).filter(m =>
+                m.hintSuggestion === undefined || !collected.some(c => c.hintSuggestion !== undefined && c.fragment === m.fragment && c.ruleId === m.ruleId));
               collected = collected.concat(diaryApplyMatches(doc, second));
             } catch (e) { /* keep the result of the first check */ }
           }

@@ -1271,6 +1271,35 @@
 
     .diary-entry-actions .ctrl-btn { padding: 8px 12px; min-height: 38px; }
     .diary-privacy { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+    .diary-corrected-card {
+      border: 2px solid var(--primary);
+      background: #F4F8F4;
+    }
+    .diary-corrected-card h3 { font-size: 17px; color: var(--primary); }
+    .diary-corrected {
+      font-size: 17px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .diary-corrected-mark {
+      background: #DCEBD9;
+      color: inherit;
+      border-bottom: 2px solid #9DBF9F;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+    .diary-silent-note, .diary-sentence-ref {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      overflow-wrap: anywhere;
+    }
+    .diary-error-head { overflow-wrap: anywhere; }
+    .diary-to { color: #245C36; }
+    .diary-clean { color: #245C36; font-weight: 700; font-size: 14.5px; }
   </style>
 </head>
 <body>
@@ -1555,7 +1584,7 @@
           <span class="badge accent" id="diary-date-badge"></span>
         </div>
         <div class="diary-date" id="diary-date"></div>
-        <p class="write-note">Напишіть іспанською кілька речень про свій день і натисніть «Перевірити». Тренажер покаже помилки з поясненням українською, розбере дієслова та часи й перекладе текст українською.</p>
+        <p class="write-note">Пишіть іспанською про свій день так, як вам зручно, і натисніть «Перевірити». Тренажер покаже весь текст правильно написаним, пояснить лише граматичні помилки та часи дієслів і перекладе текст українською.</p>
 
         <details class="diary-ideas">
           <summary>💡 Про що написати?</summary>
@@ -1597,14 +1626,19 @@
         </div>
 
         <div class="diary-status" id="diary-status" role="status" aria-live="polite"></div>
-        <p class="diary-privacy">Перевірка знаходить орфографічні та граматичні помилки, але може пропустити неприродні формулювання. Для перевірки текст надсилається в безкоштовний сервіс LanguageTool, а для перекладу — в онлайн-перекладач MyMemory. Збережені записи залишаються лише у вашому браузері на цьому телефоні.</p>
+        <p class="diary-privacy">Коми, крапки, великі літери й описки виправляються автоматично. Перевірка може пропустити окремі помилки або неприродні формулювання. Для перевірки текст надсилається в безкоштовний сервіс LanguageTool, а для перекладу — в онлайн-перекладач MyMemory. Збережені записи залишаються лише у вашому браузері на цьому телефоні.</p>
       </div>
 
-      <div class="diary-block" id="diary-result">
-        <h3>Результат перевірки</h3>
-        <div class="diary-highlighted" id="diary-highlighted" lang="es"></div>
-        <button class="ctrl-btn primary diary-fixall" id="diary-fixall-btn" onclick="applyAllDiarySuggestions()" style="display:none;">✨ Виправити все</button>
+      <div class="diary-block diary-corrected-card" id="diary-result">
+        <h3>✅ Правильно так</h3>
+        <div class="diary-corrected" id="diary-corrected" lang="es"></div>
+        <p class="diary-auto diary-legend" id="diary-corrected-legend">Підсвічено слова, виправлені через граматику.</p>
+        <button type="button" class="ctrl-btn" id="diary-copy-btn" onclick="copyDiaryCorrected()">📋 Копіювати</button>
+      </div>
+
+      <div class="diary-block" id="diary-explanations">
         <div id="diary-errors"></div>
+        <p class="diary-silent-note" id="diary-silent-note" style="display:none;">Дрібниці на кшталт ком, крапок і описок виправлено автоматично</p>
       </div>
 
       <div class="diary-block" id="diary-grammar">
@@ -1699,7 +1733,7 @@
           <li><strong>UK → ES:</strong> вчитися самій будувати фрази іспанською, а потім звіряти з переворотом і озвучкою.</li>
           <li><strong>✍️ Письмо:</strong> бачите українське речення або слово й пишете переклад іспанською прямо в тренажері. Натисніть «Перевірити». Приймаються варіанти Usted і Tú, регістр літер, зайві пробіли й розділові знаки не враховуються. Якщо бракує лише наголосу, тренажер підкаже це окремо.</li>
           <li><strong>🎧 Слухати:</strong> автоматичне прослуховування без рук. Спершу звучить українська, потім пауза, щоб подумати (2–6 секунд), далі іспанська у формі Usted або Tú, і картка сама переходить до наступної. Іспанський переклад з’являється на екрані разом з озвучкою. Можна обрати «Слова» чи «Цілі речення», категорію, «На повторення» або «Невивчені», перемішати картки й увімкнути повтор по колу.</li>
-          <li><strong>📝 Мій день:</strong> напишіть іспанською кілька речень про свій день і натисніть «Перевірити». Помилки буде виділено, до кожної буде пояснення українською та варіант виправлення. Нижче — розбір дієслів і часів («🔎 Граматика») та переклад українською, щоб перевірити, чи ви сказали саме те, що хотіли. Записи зберігаються лише у вашому браузері на цьому телефоні. Для перевірки текст надсилається в безкоштовний сервіс LanguageTool, а для перекладу — в онлайн-перекладач MyMemory, тому не пишіть тут особистих даних клієнтів.</li>
+          <li><strong>📝 Мій день:</strong> пишіть іспанською про свій день так, як вам зручно, і натисніть «Перевірити». У блоці «✅ Правильно так» з’явиться весь виправлений текст, який можна скопіювати. Коми, крапки, знаки питання, великі літери, наголоси й описки виправляються автоматично і не показуються як помилки. Нижче, у «Що виправлено і чому», українською пояснюються лише граматичні помилки: часи та закінчення дієслів, узгодження, прийменники тощо. Далі — розбір дієслів і часів виправленого тексту («🔎 Граматика») та його переклад українською, щоб перевірити, чи ви сказали саме те, що хотіли. Записи зберігаються лише у вашому браузері на цьому телефоні. Для перевірки текст надсилається в безкоштовний сервіс LanguageTool, а для перекладу — в онлайн-перекладач MyMemory, тому не пишіть тут особистих даних клієнтів.</li>
         </ul>
       </div>
       <div class="guide-card">
@@ -5575,7 +5609,10 @@
       diaryMatches = [];
       diaryTranslation = '';
       document.getElementById('diary-status').className = 'diary-status';
-      ['diary-result', 'diary-grammar', 'diary-translation-block'].forEach(id => document.getElementById(id).classList.remove('show'));
+      diaryCorrectedDoc = [];
+      diaryCorrectedText = '';
+      diarySilentFixed = false;
+      ['diary-result', 'diary-explanations', 'diary-grammar', 'diary-translation-block'].forEach(id => document.getElementById(id).classList.remove('show'));
       updateDiaryCount();
     }
 
@@ -5715,7 +5752,7 @@
 
     function diaryNormalizeMatches(text, matches) {
       return (matches || [])
-        .filter(m => m && Number.isInteger(m.offset) && Number.isInteger(m.length) && m.length > 0 && m.offset >= 0 && m.offset + m.length <= text.length)
+        .filter(m => m && Number.isInteger(m.offset) && Number.isInteger(m.length) && m.length >= 0 && m.offset >= 0 && m.offset + m.length <= text.length)
         .map((m, i) => ({
           offset: m.offset,
           length: m.length,
@@ -5728,106 +5765,434 @@
           categoryId: (m.rule && m.rule.category && m.rule.category.id) || '',
           issueType: (m.rule && m.rule.issueType) || '',
           kind: diaryMatchKind(m),
-          explanation: diaryExplainMatch(m),
+          silent: diaryIsSilentMatch(text, m),
+          unknown: !m.localExplanation && diaryExplainMatch(m).startsWith('Можлива помилка. Подивіться'),
+          explanation: m.localExplanation || diaryExplainMatch(m).replace('Можлива помилка. Подивіться пояснення від LanguageTool нижче та запропонований варіант.', 'Можлива граматична помилка. Порівняйте написане слово із запропонованим варіантом.'),
           translatedMessage: '',
           idx: i,
         }))
         .sort((a, b) => a.offset - b.offset);
     }
 
-    function diaryHighlightedHtml(text, matches) {
+    let diaryCorrectedDoc = [];
+    let diaryCorrectedText = '';
+    let diarySilentFixed = false;
+
+    function diaryPlain(s) {
+      return diaryStripAccents(String(s || '').toLowerCase()).replace(/[^a-z0-9]+/g, '');
+    }
+
+    function diaryIsSilentMatch(text, m) {
+      const rule = (m.rule && m.rule.id) || '';
+      const cat = (m.rule && m.rule.category && m.rule.category.id) || '';
+      const issue = (m.rule && m.rule.issueType) || '';
+      const original = text.substr(m.offset, m.length);
+      const repl = m.replacements && m.replacements[0] && typeof m.replacements[0].value === 'string' ? m.replacements[0].value : null;
+      if (/^(PUNCTUATION|TYPOGRAPHY|CASING|WHITESPACE|TYPOS|MISSPELLING|SPELLING|DIACRITICS|ORTHOGRAPHY)$/i.test(cat)) return true;
+      if (/^(misspelling|typographical|whitespace)$/i.test(issue)) return true;
+      if (/MORFOLOGIK|HUNSPELL|SPELL|TYPO|PUNTUACI|PUNCTUATION|UPPERCASE|LOWERCASE|MAYUSC|LOWER_CASE|WHITESPACE|DIACRITIC|_TILDE|QUESTION_MARK|EXCLAMATION/i.test(rule)) return true;
+      if (repl !== null && diaryPlain(original) === diaryPlain(repl)) return true;
+      if (/ortograf/i.test(m.message || '')) return true;
+      return false;
+    }
+
+    function diaryDocText(doc) {
+      return doc.map(x => x.c).join('');
+    }
+
+    function diaryDocReplace(doc, start, end, replacement, grammar) {
+      const old = doc.slice(start, end);
+      const oldText = old.map(x => x.c).join('');
+      const pieces = replacement.split('').map(c => ({ c, g: false }));
+      const hadGrammar = old.some(x => x.g);
+      if (grammar || hadGrammar) {
+        const a = oldText.split(/(\s+)/);
+        const b = replacement.split(/(\s+)/);
+        if (a.length === b.length) {
+          let ai = 0, bi = 0;
+          a.forEach((part, k) => {
+            const changed = grammar && diaryPlain(part) !== diaryPlain(b[k]);
+            const prevMark = old.slice(ai, ai + part.length).some(x => x.g);
+            const mark = !/^\s*$/.test(b[k]) && (changed || prevMark);
+            for (let j = 0; j < b[k].length; j++) pieces[bi + j].g = mark;
+            ai += part.length;
+            bi += b[k].length;
+          });
+        } else {
+          pieces.forEach(p => { p.g = !/\s/.test(p.c) && (grammar || hadGrammar); });
+        }
+      }
+      doc.splice(start, end - start, ...pieces);
+    }
+
+    function diaryDocHtml(doc) {
       let html = '';
-      let pos = 0;
-      matches.forEach((m, i) => {
-        if (m.offset < pos) return; // overlapping
-        html += escapeHtml(text.slice(pos, m.offset));
-        html += `<span class="diary-err ${m.kind}" data-err="${i}" onclick="diaryScrollToError(${i})">${escapeHtml(text.substr(m.offset, m.length))}</span>`;
-        pos = m.offset + m.length;
+      let buf = '';
+      let marked = false;
+      const flush = () => {
+        if (!buf) return;
+        html += marked ? '<mark class="diary-corrected-mark">' + escapeHtml(buf) + '</mark>' : escapeHtml(buf);
+        buf = '';
+      };
+      doc.forEach(x => {
+        if (x.g !== marked) { flush(); marked = x.g; }
+        buf += x.c;
       });
-      html += escapeHtml(text.slice(pos));
+      flush();
       return html;
     }
 
-    function diaryScrollToError(i) {
-      const el = document.getElementById('diary-error-' + i);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    function diaryHasFiniteVerb(s) {
+      const words = s.toLowerCase().match(/[a-záéíóúüñ]+/g) || [];
+      const vi = diaryBuildVerbIndex();
+      return words.some(w => vi.index[w] && !DIARY_NOT_VERBS.has(w));
+    }
+
+    function diaryEditDoc(doc, re, fn) {
+      const text = diaryDocText(doc);
+      const flags = re.flags.includes('g') ? re.flags : re.flags + 'g';
+      const edits = [];
+      for (const m of text.matchAll(new RegExp(re.source, flags))) {
+        const out = fn(m, text);
+        if (out) edits.push(out);
+      }
+      edits.sort((a, b) => b.start - a.start);
+      let limit = Infinity;
+      edits.forEach(e => {
+        if (e.end > limit) return;
+        diaryDocReplace(doc, e.start, e.end, e.value, !!e.grammar);
+        limit = e.start;
+      });
+    }
+
+    // Prepare casual writing so the online checker can recognise sentence boundaries.
+    function diaryPrepareCasual(doc) {
+      diaryEditDoc(doc, /^\s+|\s+$/g, m => ({ start: m.index, end: m.index + m[0].length, value: '' }));
+      diaryEditDoc(doc, /[ \t]{2,}/g, m => ({ start: m.index, end: m.index + m[0].length, value: ' ' }));
+      diaryEditDoc(doc, /[ \t]+(?=[,.;:!?])/g, m => ({ start: m.index, end: m.index + m[0].length, value: '' }));
+      diaryEditDoc(doc, /([,;!?])(?=[a-záéíóúüñ])/gi, m => ({ start: m.index + 1, end: m.index + 1, value: ' ' }));
+
+      const qre = /(?:^|[ \n¿])((?:qué|que) +tal(?: +(?:estás|estas|está|esta|usted))?(?: +hoy)?|(?:cómo|como) +(?:estás|estas|está|esta)(?: +(?:usted|ustedes|tú|hoy))?|(?:qué|que) +haces|(?:cómo|como) +te +llamas|(?:cómo|como) +te +encuentras)(?= *(?:$|[.?!\n]))/gi;
+      diaryEditDoc(doc, qre, (m, text) => {
+        const start = m.index + (m[0].length - m[1].length);
+        const before = text.slice(0, start);
+        if (/¿ *$/.test(before)) return null;
+        const previous = before.replace(/[ \t]+$/, '');
+        const prevChar = previous.slice(-1);
+        // Indirect question, e.g. «No sé cómo estás».
+        if (/(?:^|\s)(?:sé|saber|pregunto|preguntó|pregunta|digo|dije|dijo)$/i.test(previous)) return null;
+        if (/^como\b/i.test(m[1]) && previous && !/[.!?¿\n,:]$/.test(prevChar)) return null;
+
+        const after = text.slice(start + m[1].length);
+        let end = start + m[1].length;
+        const closing = after.match(/^ *[.!?]/);
+        if (closing) end += closing[0].length;
+
+        let phrase = m[1]
+          .replace(/^que\b/i, 'qué')
+          .replace(/^como\b/i, 'cómo')
+          .replace(/\bestas\b/i, 'estás');
+
+        let sepStart = start;
+        let separator = '';
+        if (previous && !/[.!?…\n:;]/.test(prevChar)) {
+          if (prevChar === ',') {
+            sepStart = previous.length - 1;
+            separator = ', ';
+            phrase = phrase.charAt(0).toLowerCase() + phrase.slice(1);
+          } else {
+            sepStart = previous.length;
+            separator = '. ';
+            phrase = phrase.charAt(0).toUpperCase() + phrase.slice(1);
+          }
+        } else {
+          phrase = phrase.charAt(0).toUpperCase() + phrase.slice(1);
+        }
+        return { start: sepStart, end, value: separator + '¿' + phrase + '?' };
+      });
+
+      // Separate an obvious new clause: «... tres clientes | la casa es ...».
+      {
+        const text = diaryDocText(doc);
+        const tokens = [...text.matchAll(/[a-záéíóúüñ]+|[.!?;:,\n¿¡]+/gi)].map(m => ({ w: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length }));
+        const copulas = /^(es|era|fue|está|estaba|estuvo|son|eran|fueron|están|estaban|parece)$/;
+        const determiners = /^(el|la|los|las|mi|mis|tu|tus|su|sus|nuestro|nuestra|este|esta|estos|estas)$/;
+        const blockers = /^(y|e|o|u|pero|que|porque|pues|si|cuando|como|donde|aunque|mientras|para|de|del|a|al|en|con|sin|por|sobre|entre|hacia|hasta|desde|también|tambien|creo|pienso|sé|vi|veo|dije|dijo|dice)$/;
+        const cuts = [];
+        let clauseStart = 0;
+        for (let i = 0; i < tokens.length; i++) {
+          const t = tokens[i];
+          if (/^[.!?;:,\n¿¡]+$/.test(t.w)) { clauseStart = i + 1; continue; }
+          if (i <= clauseStart || i + 2 >= tokens.length) continue;
+          const prev = tokens[i - 1];
+          if (blockers.test(prev.w)) continue;
+          const isNewSubject = (determiners.test(t.w) && copulas.test(tokens[i + 2].w))
+            || (/^(yo|nosotros|nosotras|ellos|ellas)$/.test(t.w) && diaryHasFiniteVerb(tokens[i + 1].w) && i - clauseStart >= 3);
+          if (!isNewSubject) continue;
+          const earlier = text.slice(tokens[clauseStart].start, prev.end);
+          if (i - clauseStart < 3 || !diaryHasFiniteVerb(earlier)) continue;
+          if (clauseStart > 0 && tokens[clauseStart - 1].w === '¿') continue;
+          cuts.push(t.start);
+          clauseStart = i;
+        }
+        cuts.reverse().forEach(pos => {
+          const now = diaryDocText(doc);
+          let s = pos;
+          while (s > 0 && /[ \t]/.test(now[s - 1])) s--;
+          diaryDocReplace(doc, s, pos, '. ', false);
+        });
+      }
+
+      const text = diaryDocText(doc);
+      [...text.matchAll(/[^\n]+/g)].reverse().forEach(m => {
+        const trimmedEnd = m[0].replace(/[ \t]+$/, '');
+        if (!trimmedEnd) return;
+        const end = m.index + trimmedEnd.length;
+        if (/[,;:]$/.test(trimmedEnd)) diaryDocReplace(doc, end - 1, end, '.', false);
+        else if (/[a-záéíóúüñ0-9]/i.test(trimmedEnd.slice(-1))) diaryDocReplace(doc, end, end, '.', false);
+      });
+      diaryFinalizeCasual(doc);
+    }
+
+    function diaryFinalizeCasual(doc) {
+      let text = diaryDocText(doc);
+      const edits = [];
+      for (const m of text.matchAll(/[^!?¿¡.\n]+([!?])/g)) {
+        const close = m[1];
+        const open = close === '?' ? '¿' : '¡';
+        if (m.index > 0 && text[m.index - 1] === open) continue;
+        const lead = m[0].match(/^\s*/)[0].length;
+        if (lead >= m[0].length - 1) continue;
+        edits.push({ pos: m.index + lead, open });
+      }
+      edits.reverse().forEach(e => diaryDocReplace(doc, e.pos, e.pos, e.open, false));
+
+      text = diaryDocText(doc);
+      for (const m of text.matchAll(/(^|[.!?¿¡\n]+[ \t]*)([a-záéíóúüñ])/g)) {
+        doc[m.index + m[1].length].c = doc[m.index + m[1].length].c.toUpperCase();
+      }
+      text = diaryDocText(doc);
+      for (const m of text.matchAll(/,[ \t]*[¿¡]([A-ZÁÉÍÓÚÜÑ])/g)) {
+        const pos = m.index + m[0].length - 1;
+        doc[pos].c = doc[pos].c.toLowerCase();
+      }
+    }
+
+    function diaryApplyMatches(doc, matches) {
+      const accepted = [];
+      const fullText = diaryDocText(doc);
+      // When a determiner and noun disagree, keep the number that matches the following verb.
+      matches.forEach(m => {
+        if (m.ruleId !== 'AGREEMENT_DET_NOUN' || m.replacements.length < 2) return;
+        const after = fullText.slice(m.offset + m.length).trim().split(/\s+/)[0] || '';
+        const nextWord = after.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+        const contents = diaryBuildVerbIndex().index[nextWord] || [];
+        const pluralNext = contents.some(c => c.person === 3 || c.person === 5);
+        const singularNext = contents.some(c => c.person === 2);
+        if (pluralNext === singularNext) return;
+        const pluralDet = /^(los|las|mis|tus|sus|nuestros|nuestras|unos|unas|estos|estas|esos|esas)$/;
+        const idx = m.replacements.findIndex(r => pluralDet.test(r.toLowerCase().split(/\s+/)[0]) === pluralNext);
+        if (idx > 0) m.replacements = [m.replacements[idx]].concat(m.replacements.filter((_, i) => i !== idx));
+      });
+      // Grammar takes priority when two matches overlap.
+      const ordered = matches.slice().sort((a, b) => Number(a.silent) - Number(b.silent) || a.offset - b.offset);
+      ordered.forEach(m => {
+        if (!m.replacements.length) {
+          if (!m.silent) accepted.push(m);
+          return;
+        }
+        const ms = m.offset, me = m.offset + m.length;
+        const clash = accepted.some(a => {
+          if (!a.replacements.length) return false;
+          const as = a.offset, ae = a.offset + a.length;
+          if (ms === me && as === ae) return ms === as;
+          if (ms === me) return ms > as && ms < ae;
+          if (as === ae) return as > ms && as < me;
+          return ms < ae && as < me;
+        });
+        if (!clash) accepted.push(m);
+      });
+      accepted.sort((a, b) => b.offset - a.offset);
+      accepted.forEach(m => {
+        if (!m.replacements.length) return;
+        let repl = m.replacements[0];
+        const first = m.fragment.charAt(0);
+        if (first && first !== first.toLowerCase() && repl && repl.charAt(0) === repl.charAt(0).toLowerCase()) {
+          repl = repl.charAt(0).toUpperCase() + repl.slice(1);
+        }
+        m.applied = repl;
+        diaryDocReplace(doc, m.offset, m.offset + m.length, repl, !m.silent);
+      });
+      return accepted.slice().reverse();
+    }
+
+    // A few common agreement errors that the online checker may miss in casual text.
+    function diaryLocalGrammar(text, existing) {
+      const result = [];
+      const fem = new Set('casa semana mañana tarde noche espalda pierna mano cena comida amiga madre hija clienta familia habitación ciudad cabeza música película'.split(' '));
+      const masc = new Set('trabajo masaje cliente amigo padre hijo gabinete momento año mes libro café desayuno cuerpo brazo día'.split(' '));
+      const adjStems = 'bonit|cansad|content|tranquil|larg|cort|limpi|suci|pequeñ|nuev|viej|frí|pesad|liger|cómod|incómod|ocupad|agotad|vací|llen|abiert|cerrad|buen|mal';
+      const adj = new RegExp('^(?:' + adjStems + ')[oa]$', 'i');
+      const re = /(?:^|[^a-záéíóúüñ])(?:la|el|mi|su|nuestra|nuestro|esta|este|esa|ese|una|un) +([a-záéíóúüñ]+) +(?:no +)?(?:es|era|fue|está|estaba|estuvo|será|parece) +(?:(?:muy|bastante|demasiado|tan|un poco) +)?([a-záéíóúüñ]+)/gi;
+      for (const m of text.matchAll(re)) {
+        const noun = m[1].toLowerCase();
+        const a = m[2];
+        if (!adj.test(a)) continue;
+        const gender = fem.has(noun) ? 'f' : (masc.has(noun) ? 'm' : '');
+        if (!gender) continue;
+        if ((gender === 'f' && /o$/i.test(a)) || (gender === 'm' && /a$/i.test(a))) {
+          const value = a.slice(0, -1) + (gender === 'f' ? 'a' : 'o');
+          result.push({
+            offset: m.index + m[0].length - a.length, length: a.length, message: '',
+            replacements: [{ value }],
+            rule: { id: 'CONCORDANCIAS_ATRIBUTO', issueType: 'grammar', category: { id: 'AGREEMENT_NOUNS', name: 'Concordancia' } },
+            localExplanation: '«' + noun + '» — ' + (gender === 'f' ? 'жіночий' : 'чоловічий') + ' рід, тому прикметник має бути «' + value + '».'
+          });
+        }
+      }
+
+      const persons = { yo: 0, 'tú': 1, 'él': 2, ella: 2, usted: 2, nosotros: 3, nosotras: 3, vosotros: 4, vosotras: 4, ellos: 5, ellas: 5, ustedes: 5 };
+      const vi = diaryBuildVerbIndex();
+      const pr = /(?:^|[^a-záéíóúüñ])(yo|tú|él|ella|usted|nosotros|nosotras|vosotros|vosotras|ellos|ellas|ustedes) +(?:no +)?([a-záéíóúüñ]+)(?![a-záéíóúüñ])/gi;
+      for (const m of text.matchAll(pr)) {
+        const p = persons[m[1].toLowerCase()];
+        const cands = vi.index[m[2].toLowerCase()] || [];
+        if (p === undefined || !cands.length || cands.some(c => c.person === p)) continue;
+        const before = text.slice(0, m.index + m[0].indexOf(m[1]));
+        if (/(?:^|\s)(?:a|de|con|para|por|como|y|e) +$/i.test(before)) continue;
+        const verbs = [...new Set(cands.map(c => c.verb))];
+        const tenses = [...new Set(cands.map(c => c.tense))];
+        if (tenses.length !== 1) continue;
+        const forms = [...new Set(verbs.map(v => {
+          const f = diaryRegularForms(v)[tenses[0]];
+          return f && f[p];
+        }).filter(Boolean))];
+        if (forms.length !== 1) continue;
+        result.push({
+          offset: m.index + m[0].length - m[2].length, length: m[2].length, message: '',
+          replacements: [{ value: forms[0] }],
+          rule: { id: 'AGREEMENT_PRONOUNSUBJECT_VERB', issueType: 'grammar', category: { id: 'AGREEMENT_VERBS', name: 'Concordancia' } }
+        });
+      }
+      return result.filter(r => !existing.some(e => r.offset < e.offset + Math.max(1, e.length) && e.offset < r.offset + r.length));
+    }
+
+    function diaryTenseChanges(corrected) {
+      const items = [];
+      const unique = arr => arr.filter((v, i) => arr.findIndex(x => x.text === v.text && x.tense === v.tense) === i);
+      const form = (v, tense) => {
+        const f = diaryRegularForms(v.verb)[tense];
+        return f ? f[v.persons[0]] : '';
+      };
+      const keepNote = ' У тексті «Правильно так» час цього дієслова залишено як є — це лише підказка.';
+      diarySplitSentences(corrected).forEach(sentence => {
+        const verbs = diaryAnalyzeSentence(sentence);
+        diaryTimeHints(sentence, verbs).forEach(h => {
+          if (/В Іспанії про сьогодні/.test(h)) {
+            const pairs = unique(verbs.filter(v => v.tense === 'indefinido')).map(v => ({
+              from: v.text,
+              to: ['he', 'has', 'ha', 'hemos', 'habéis', 'han'][v.persons[0]] + ' ' + diaryRegularForms(v.verb).participio
+            }));
+            items.push({ sentence, pairs, explanation: h + keepNote });
+          } else if (/Краще indefinido/.test(h)) {
+            const pairs = unique(verbs.filter(v => v.tense === 'perfecto')).map(v => ({ from: v.text, to: form(v, 'indefinido') }));
+            items.push({ sentence, pairs, explanation: h + keepNote });
+          }
+        });
+
+        const s = ' ' + sentence.toLowerCase().replace(/[^a-záéíóúüñ]+/gi, ' ') + ' ';
+        if (/^ (mañana|pasado mañana) /.test(s) || / (la próxima semana|el próximo lunes|próximamente) /.test(s)) {
+          const vs = unique(verbs.filter(v => v.tense === 'indefinido' || v.tense === 'perfecto'));
+          if (vs.length && !/ (ayer|anteayer|anoche|hoy) /.test(s)) {
+            items.push({
+              sentence,
+              pairs: vs.map(v => ({ from: v.text, to: form(v, 'futuro') })),
+              explanation: 'Тут ідеться про майбутнє, а дієслово стоїть у минулому часі. Для майбутньої дії потрібен futuro або ir a + інфінітив.' + keepNote
+            });
+          }
+        }
+        if (/ (ayer|anteayer|anoche) /.test(s)) {
+          const vs = unique(verbs.filter(v => v.tense === 'futuro'));
+          const withoutMorning = s.replace(/ (por la mañana|en la mañana|de la mañana) /g, ' ');
+          if (vs.length && !/ mañana /.test(withoutMorning)) {
+            items.push({
+              sentence,
+              pairs: vs.map(v => ({ from: v.text, to: form(v, 'indefinido') })),
+              explanation: 'Тут є слово, що вказує на завершений минулий час (ayer, anteayer, anoche), а дієслово стоїть у майбутньому. Для завершеної дії в минулому зазвичай потрібен indefinido.' + keepNote
+            });
+          }
+        }
+      });
+      return items;
     }
 
     function renderDiaryErrors() {
-      const text = diaryCheckedText;
-      const block = document.getElementById('diary-result');
-      block.classList.add('show');
-      document.getElementById('diary-highlighted').innerHTML = diaryHighlightedHtml(text, diaryMatches);
-      const fixable = diaryMatches.filter(m => m.replacements.length);
-      document.getElementById('diary-fixall-btn').style.display = fixable.length ? 'block' : 'none';
-      const list = document.getElementById('diary-errors');
-      if (!diaryMatches.length) {
-        list.innerHTML = '';
-        diarySetStatus('ok', '✅ Помилок не знайдено. Перевірка бачить орфографію та граматику, але може пропустити неприродні формулювання — звірте зміст із перекладом нижче.');
-        return;
-      }
-      diarySetStatus('bad', `Знайдено можливих помилок: ${diaryMatches.length}. Натисніть на запропонований варіант, щоб замінити слово.`);
-      list.innerHTML = diaryMatches.map((m, i) => {
-        const sugg = m.replacements.length
-          ? `<div class="diary-suggs"><span>Замінити на:</span>${m.replacements.map((r, j) => `<button type="button" class="diary-sugg" onclick="applyDiarySuggestion(${i}, ${j})">${escapeHtml(r) || '∅ (прибрати)'}</button>`).join('')}</div>`
-          : '<div class="diary-suggs"><span>Готового варіанта немає — виправте вручну.</span></div>';
-        return `<div class="diary-error-item" id="diary-error-${i}">
-          <div class="diary-error-head">${i + 1}. <s lang="es">${escapeHtml(m.fragment)}</s>${diaryCategoryUk(m) ? ' · ' + escapeHtml(diaryCategoryUk(m)) : ''}</div>
-          <div class="diary-expl">💡 ${escapeHtml(m.explanation)}</div>
-          <div class="diary-lt-msg" id="diary-lt-msg-${i}">LanguageTool: <span lang="es">${escapeHtml(m.message)}</span>${m.translatedMessage ? '<br>Переклад пояснення: ' + escapeHtml(m.translatedMessage) : ''}</div>
-          ${sugg}
-        </div>`;
-      }).join('');
+      document.getElementById('diary-result').classList.add('show');
+      document.getElementById('diary-corrected').innerHTML = diaryDocHtml(diaryCorrectedDoc);
+      document.getElementById('diary-corrected-legend').style.display = diaryCorrectedDoc.some(x => x.g) ? 'block' : 'none';
+
+      const grammar = diaryMatches.filter(m => !m.silent);
+      const tense = diaryTenseChanges(diaryCorrectedText);
+      document.getElementById('diary-explanations').classList.add('show');
+      const items = grammar.map((m, i) => {
+        const to = m.applied !== undefined ? m.applied : m.replacements[0];
+        return '<div class="diary-error-item" id="diary-error-' + i + '">' +
+          '<div class="diary-error-head">' + (i + 1) + '. <span lang="es">' + escapeHtml(m.fragment) + '</span> → <span class="diary-to" lang="es">' +
+          (to !== undefined ? (escapeHtml(to) || 'прибрати') : 'потрібно перевірити') + '</span></div>' +
+          '<div class="diary-expl" id="diary-expl-' + i + '">💡 ' + escapeHtml(m.translatedMessage || m.explanation) + '</div></div>';
+      });
+      tense.forEach(t => {
+        const pairs = t.pairs.filter(p => p.to).map(p => '<span lang="es">' + escapeHtml(p.from) + '</span> → <span class="diary-to" lang="es">' + escapeHtml(p.to) + '</span>').join('; ');
+        items.push('<div class="diary-error-item diary-tense-item"><div class="diary-error-head">Час дієслова: ' +
+          (pairs || '<span lang="es">' + escapeHtml(t.sentence) + '</span>') + '</div>' +
+          '<div class="diary-sentence-ref" lang="es">' + escapeHtml(t.sentence) + '</div>' +
+          '<div class="diary-expl">💡 ' + escapeHtml(t.explanation) + '</div></div>');
+      });
+      document.getElementById('diary-errors').innerHTML = items.length
+        ? '<h3>Що виправлено і чому</h3>' + items.join('')
+        : '<div class="diary-clean">✅ Граматичних помилок немає</div>';
+      document.getElementById('diary-silent-note').style.display = diarySilentFixed ? 'block' : 'none';
+      document.getElementById('diary-status').textContent = '';
+      document.getElementById('diary-status').className = 'diary-status';
     }
 
     async function diaryTranslateMessages() {
-      const snapshot = diaryCheckedText;
-      for (let i = 0; i < diaryMatches.length; i++) {
-        const m = diaryMatches[i];
-        if (!m.message || m.translatedMessage) continue;
+      const doc = diaryCorrectedDoc;
+      const grammar = diaryMatches.filter(m => !m.silent);
+      for (let i = 0; i < grammar.length; i++) {
+        const m = grammar[i];
+        if (!m.unknown || !m.message) continue;
         try {
           const tr = await diaryTranslateToUk(m.message);
-          if (snapshot !== diaryCheckedText) return;
+          if (doc !== diaryCorrectedDoc) return;
           m.translatedMessage = tr;
-          const el = document.getElementById('diary-lt-msg-' + i);
-          if (el) el.innerHTML = `LanguageTool: <span lang="es">${escapeHtml(m.message)}</span><br>Переклад пояснення: ${escapeHtml(tr)}`;
-        } catch (e) { /* translation of explanations is optional */ }
+          const el = document.getElementById('diary-expl-' + i);
+          if (el) el.textContent = '💡 ' + tr;
+        } catch (e) { /* keep the generic Ukrainian explanation */ }
       }
     }
 
-    function diaryCurrentMatchesText() {
-      return document.getElementById('diary-input').value === diaryCheckedText;
+    async function copyDiaryCorrected() {
+      if (!diaryCorrectedText) return;
+      try {
+        if (!(navigator.clipboard && navigator.clipboard.writeText)) throw new Error('clipboard');
+        await navigator.clipboard.writeText(diaryCorrectedText);
+        showToast('Текст скопійовано!');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = diaryCorrectedText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(ta);
+        showToast(ok ? 'Текст скопійовано!' : 'Не вдалося скопіювати текст');
+      }
     }
 
-    function applyDiarySuggestion(i, j) {
-      const m = diaryMatches[i];
-      if (!m || !diaryCurrentMatchesText()) { showToast('Текст змінено — перевірте ще раз'); return; }
-      const input = document.getElementById('diary-input');
-      const repl = m.replacements[j];
-      if (typeof repl !== 'string') return;
-      const text = input.value;
-      input.value = text.slice(0, m.offset) + repl + text.slice(m.offset + m.length);
-      diaryWrite(DIARY_DRAFT_KEY, input.value);
-      updateDiaryCount();
-      checkDiary();
-    }
-
-    function applyAllDiarySuggestions() {
-      if (!diaryCurrentMatchesText()) { showToast('Текст змінено — перевірте ще раз'); return; }
-      const input = document.getElementById('diary-input');
-      let text = input.value;
-      const sorted = diaryMatches.filter(m => m.replacements.length).sort((a, b) => b.offset - a.offset);
-      let lastStart = Infinity;
-      sorted.forEach(m => {
-        if (m.offset + m.length > lastStart) return; // overlap
-        text = text.slice(0, m.offset) + m.replacements[0] + text.slice(m.offset + m.length);
-        lastStart = m.offset;
-      });
-      input.value = text;
-      diaryWrite(DIARY_DRAFT_KEY, text);
-      updateDiaryCount();
-      checkDiary();
-    }
 
     // ---------- Grammar breakdown: verb tenses ----------
     const DIARY_PERSONS = ['yo', 'tú', 'él/ella/usted', 'nosotros', 'vosotros', 'ellos/ellas/ustedes'];
@@ -6054,6 +6419,11 @@
         } else if (reflexivePronoun && persons.includes(DIARY_REFLEXIVE_PRONOUNS[reflexivePronoun])) {
           cands = cands.filter(c => c.person === DIARY_REFLEXIVE_PRONOUNS[reflexivePronoun]);
         }
+        // fui/fue can be ser or ir; use the following word to tell them apart.
+        if (cands.some(c => c.verb === 'ser') && cands.some(c => c.verb === 'ir')) {
+          if (/^(a|al|hacia|hasta)$/.test(next)) cands = cands.filter(c => c.verb === 'ir');
+          else if (/^(un|una|unos|unas|muy|el|la|mi|nuestro|buena|bueno|buena|buen|mal|malo|mala|difícil|fácil|bonito|bonita|tranquilo|tranquila)$/.test(next)) cands = cands.filter(c => c.verb === 'ser');
+        }
         // group by tense+verb
         const groups = [];
         cands.forEach(c => {
@@ -6116,6 +6486,12 @@
     }
 
     // ---------- Check, save, history ----------
+    function diaryCollectMatches(doc, raw) {
+      const text = diaryDocText(doc);
+      const all = (raw || []).slice();
+      return diaryNormalizeMatches(text, all.concat(diaryLocalGrammar(text, all.filter(m => m && Number.isInteger(m.offset) && Number.isInteger(m.length)))));
+    }
+
     async function checkDiary() {
       const input = document.getElementById('diary-input');
       const text = input.value.trim() ? input.value : '';
@@ -6124,7 +6500,7 @@
         return;
       }
       if (text.length > DIARY_MAX_CHARS) {
-        diarySetStatus('info', `Текст завеликий (${text.length} символів). Перевіряйте частинами до ${DIARY_MAX_CHARS} символів.`);
+        diarySetStatus('info', 'Текст завеликий (' + text.length + ' символів). Перевіряйте частинами до ' + DIARY_MAX_CHARS + ' символів.');
         return;
       }
       if (diaryBusy) return;
@@ -6135,62 +6511,97 @@
       diarySetStatus('info', 'Перевіряю текст і перекладаю…');
       diaryWrite(DIARY_DRAFT_KEY, input.value);
       if (!diarySessionOriginal) diarySessionOriginal = text.trim();
+      ['diary-result', 'diary-explanations', 'diary-translation-block'].forEach(id => document.getElementById(id).classList.remove('show'));
 
-      const ltPromise = diaryCheckWithLanguageTool(text).then(m => ({ ok: true, matches: m })).catch(e => ({ ok: false, error: e }));
-      const trPromise = diaryTranslateToUk(text).then(t => ({ ok: true, text: t })).catch(e => ({ ok: false, error: e }));
+      try {
+        const doc = text.split('').map(c => ({ c, g: false }));
+        diaryPrepareCasual(doc);
+        let silentFixed = diaryDocText(doc) !== text;
+        let collected = [];
+        let ltOk = true;
+        try {
+          const raw = await diaryCheckWithLanguageTool(diaryDocText(doc));
+          const matches = diaryCollectMatches(doc, raw);
+          collected = diaryApplyMatches(doc, matches);
 
-      // Grammar is local and always available.
-      document.getElementById('diary-grammar-list').innerHTML = diaryGrammarHtml(text);
-      document.getElementById('diary-grammar').classList.add('show');
+          // A spelling correction can reveal a grammar error; recheck once in that case.
+          const spellingChanged = collected.some(m => m.silent && m.applied !== undefined && diaryPlain(m.fragment) !== diaryPlain(m.applied));
+          if (spellingChanged) {
+            try {
+              const secondText = diaryDocText(doc);
+              const second = diaryCollectMatches(doc, await diaryCheckWithLanguageTool(secondText));
+              collected = collected.concat(diaryApplyMatches(doc, second));
+            } catch (e) { /* keep the result of the first check */ }
+          }
+          const beforeFinal = diaryDocText(doc);
+          diaryFinalizeCasual(doc);
+          if (beforeFinal !== diaryDocText(doc)) silentFixed = true;
+        } catch (error) {
+          ltOk = false;
+          diaryCheckedText = '';
+          diaryMatches = [];
+          diaryCorrectedDoc = [];
+          diaryCorrectedText = '';
+          diaryTranslation = '';
+          const msg = error && error.message === 'rate'
+            ? 'Сервіс перевірки зараз перевантажений (забагато запитів). Зачекайте хвилину й натисніть «Перевірити» ще раз.'
+            : 'Не вдалося перевірити текст: немає з’єднання або сервіс LanguageTool тимчасово недоступний. Перевірте інтернет і спробуйте ще раз.';
+          diarySetStatus('bad', msg);
+          document.getElementById('diary-grammar-list').innerHTML = diaryGrammarHtml(text);
+          document.getElementById('diary-grammar').classList.add('show');
+        }
 
-      const [lt, tr] = await Promise.all([ltPromise, trPromise]);
+        if (ltOk) {
+          diaryCheckedText = text;
+          diaryMatches = collected;
+          diaryCorrectedDoc = doc;
+          diaryCorrectedText = diaryDocText(doc);
+          diarySilentFixed = silentFixed || collected.some(m => m.silent && m.applied !== undefined);
+          renderDiaryErrors();
+          document.getElementById('diary-grammar-list').innerHTML = diaryGrammarHtml(diaryCorrectedText);
+          document.getElementById('diary-grammar').classList.add('show');
+        }
 
-      diaryCheckedText = text;
-      if (lt.ok) {
-        diaryMatches = diaryNormalizeMatches(text, lt.matches);
-        renderDiaryErrors();
-        diaryTranslateMessages();
-      } else {
-        diaryMatches = [];
-        document.getElementById('diary-result').classList.remove('show');
-        const msg = lt.error && lt.error.message === 'rate'
-          ? 'Сервіс перевірки зараз перевантажений (забагато запитів). Зачекайте хвилину й натисніть «Перевірити» ще раз.'
-          : 'Не вдалося перевірити текст: немає з’єднання або сервіс LanguageTool тимчасово недоступний. Перевірте інтернет і спробуйте ще раз.';
-        diarySetStatus('bad', msg);
-      }
-
-      const trBlock = document.getElementById('diary-translation-block');
-      const trEl = document.getElementById('diary-translation');
-      trBlock.classList.add('show');
-      document.getElementById('diary-google-link').href = diaryGoogleLink(text);
-      if (tr.ok) {
-        diaryTranslation = tr.text;
-        trEl.textContent = tr.text;
-      } else {
+        const toTranslate = ltOk ? diaryCorrectedText : text;
+        const trBlock = document.getElementById('diary-translation-block');
+        const trEl = document.getElementById('diary-translation');
+        trBlock.classList.add('show');
+        trEl.textContent = 'Перекладаю…';
+        document.getElementById('diary-google-link').href = diaryGoogleLink(toTranslate);
         diaryTranslation = '';
-        trEl.textContent = (tr.error && tr.error.message === 'quota')
-          ? 'Денний ліміт безкоштовного перекладача вичерпано. Скористайтеся кнопкою Google Перекладача нижче.'
-          : 'Не вдалося отримати переклад. Спробуйте ще раз або відкрийте Google Перекладач нижче.';
+        try {
+          const translated = await diaryTranslateToUk(toTranslate);
+          diaryTranslation = translated;
+          trEl.textContent = translated;
+        } catch (error) {
+          trEl.textContent = (error && error.message === 'quota')
+            ? 'Денний ліміт безкоштовного перекладача вичерпано. Скористайтеся кнопкою Google Перекладача нижче.'
+            : 'Не вдалося отримати переклад. Спробуйте ще раз або відкрийте Google Перекладач нижче.';
+        }
+        if (ltOk) {
+          diaryTranslateMessages();
+          if (input.value !== text) diarySetStatus('info', 'Текст змінено. Натисніть «Перевірити» ще раз.');
+        }
+      } finally {
+        diaryBusy = false;
+        btn.disabled = false;
+        btn.textContent = 'Перевірити';
       }
-
-      diaryBusy = false;
-      btn.disabled = false;
-      btn.textContent = 'Перевірити';
     }
 
     function saveDiaryEntry() {
       const input = document.getElementById('diary-input');
       const text = input.value.trim();
       if (!text) { showToast('Немає тексту для збереження'); return; }
-      const checked = !!diaryCheckedText && input.value === diaryCheckedText;
+      const checked = !!diaryCheckedText && !!diaryCorrectedText && input.value === diaryCheckedText;
       const entries = diaryGetEntries();
       const entry = {
         id: 'd_' + Date.now(),
         date: new Date().toISOString(),
         original: diarySessionOriginal || text,
-        corrected: checked ? text : '',
+        corrected: checked ? diaryCorrectedText.trim() : '',
         translation: checked ? diaryTranslation : '',
-        errors: checked ? diaryMatches.length : null,
+        errors: checked ? diaryMatches.filter(m => !m.silent).length : null,
       };
       entries.unshift(entry);
       if (!diaryStoreEntries(entries)) { showToast('Не вдалося зберегти запис'); return; }
